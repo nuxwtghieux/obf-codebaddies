@@ -1,0 +1,904 @@
+local TH = _G.TH
+if not TH then error("Utils chưa load") end
+local Players = TH.Players
+local PlayerGui = TH.PlayerGui
+local Player = TH.Player
+local UserInputService = TH.UserInputService
+local RunService = TH.RunService
+local Lighting = TH.Lighting
+local ReplicatedStorage = TH.ReplicatedStorage
+local TweenService = TH.TweenService
+local currentTheme = TH.currentTheme
+local tween = TH.tween
+local addCorner = TH.addCorner
+local addStroke = TH.addStroke
+local addGradient = TH.addGradient
+local seq = TH.seq
+local Themes = TH.Themes
+local Pages = TH.Pages
+local MenuButtons = TH.MenuButtons
+local SliderList = TH.SliderList
+local MainGui = TH.MainGui
+local CircleGui = TH.CircleGui
+local CreatePage = TH.CreatePage
+local CreateSlider = TH.CreateSlider
+
+local AimPage = CreatePage("Aim")
+local tAim = Themes[currentTheme]
+local function setLO(obj,n) if obj and obj:IsA("GuiObject") then obj.LayoutOrder = n end end
+local AimHeader = Instance.new("TextLabel") AimHeader.Size = UDim2.new(1,0,0,20) AimHeader.BackgroundTransparency = 1
+AimHeader.Text = "🎯  AIM" AimHeader.TextColor3 = tAim.accent AimHeader.Font = Enum.Font.GothamBold
+AimHeader.TextSize = 12 AimHeader.TextXAlignment = Enum.TextXAlignment.Left AimHeader.ZIndex = 5 AimHeader.Parent = AimPage
+setLO(AimHeader,1)
+local TargetSectionLbl = Instance.new("TextLabel") TargetSectionLbl.Size = UDim2.new(1,0,0,14) TargetSectionLbl.BackgroundTransparency = 1
+TargetSectionLbl.Text = "MỤC TIÊU" TargetSectionLbl.TextColor3 = tAim.subText TargetSectionLbl.Font = Enum.Font.GothamBold
+TargetSectionLbl.TextSize = 9 TargetSectionLbl.TextXAlignment = Enum.TextXAlignment.Left TargetSectionLbl.ZIndex = 5 TargetSectionLbl.Parent = AimPage
+setLO(TargetSectionLbl,2)
+
+local TargetSelectBtn = Instance.new("TextButton") TargetSelectBtn.Size = UDim2.new(1,0,0,28) TargetSelectBtn.BackgroundColor3 = tAim.elementBackground
+TargetSelectBtn.BackgroundTransparency = 0.2 TargetSelectBtn.Text = "👤  Chưa chọn mục tiêu" TargetSelectBtn.TextColor3 = tAim.subText
+TargetSelectBtn.Font = Enum.Font.GothamBold TargetSelectBtn.TextSize = 10 TargetSelectBtn.TextXAlignment = Enum.TextXAlignment.Left
+TargetSelectBtn.BorderSizePixel = 0 TargetSelectBtn.AutoButtonColor = false TargetSelectBtn.ZIndex = 5 TargetSelectBtn.Parent = AimPage
+setLO(TargetSelectBtn,3)
+addCorner(TargetSelectBtn,5)
+local TargetSelectStroke = addStroke(TargetSelectBtn, tAim.elementStroke, 1, 0.4)
+local TargetSelectPad = Instance.new("UIPadding") TargetSelectPad.PaddingLeft = UDim.new(0,10) TargetSelectPad.Parent = TargetSelectBtn
+TH.TargetSelectBtn = TargetSelectBtn TH.TargetSelectStroke = TargetSelectStroke
+
+local TargetListFrame = Instance.new("Frame") TargetListFrame.Size = UDim2.new(0,200,0,110) TargetListFrame.BackgroundColor3 = tAim.background
+TargetListFrame.BackgroundTransparency = 0.05 TargetListFrame.BorderSizePixel = 0 TargetListFrame.Visible = false TargetListFrame.ZIndex = 100 TargetListFrame.Parent = MainGui
+addCorner(TargetListFrame,5) addStroke(TargetListFrame, tAim.elementStroke, 1, 0.3)
+local TargetScroll = Instance.new("ScrollingFrame") TargetScroll.Size = UDim2.new(1,-6,1,-6) TargetScroll.Position = UDim2.new(0,3,0,3)
+TargetScroll.BackgroundTransparency = 1 TargetScroll.BorderSizePixel = 0 TargetScroll.ScrollBarThickness = 2
+TargetScroll.ScrollBarImageColor3 = tAim.accent TargetScroll.CanvasSize = UDim2.new(0,0,0,0) TargetScroll.ZIndex = 101 TargetScroll.Parent = TargetListFrame
+local TargetListLayout = Instance.new("UIListLayout") TargetListLayout.Padding = UDim.new(0,3) TargetListLayout.SortOrder = Enum.SortOrder.LayoutOrder TargetListLayout.Parent = TargetScroll
+local TargetBackdrop = Instance.new("TextButton") TargetBackdrop.Size = UDim2.new(1,0,1,0) TargetBackdrop.BackgroundTransparency = 1
+TargetBackdrop.Text = "" TargetBackdrop.AutoButtonColor = false TargetBackdrop.Visible = false TargetBackdrop.ZIndex = 99 TargetBackdrop.Parent = MainGui
+TH.TargetListFrame = TargetListFrame TH.TargetScroll = TargetScroll TH.TargetBackdrop = TargetBackdrop
+TargetBackdrop.MouseButton1Click:Connect(function() TargetListFrame.Visible = false TargetBackdrop.Visible = false end)
+
+local TargetHitbox = nil local TargetNameLabel = nil local targetCharConn = nil
+local function clearTargetVisuals()
+    if TargetHitbox and TargetHitbox.Parent then pcall(function() TargetHitbox:Destroy() end) end TargetHitbox = nil
+    if TargetNameLabel and TargetNameLabel.Parent then pcall(function() TargetNameLabel:Destroy() end) end TargetNameLabel = nil
+    if targetCharConn then pcall(function() targetCharConn:Disconnect() end) targetCharConn = nil end
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr.Character then
+            local oldHl = plr.Character:FindFirstChild("TH_TargetOutline")
+            if oldHl then pcall(function() oldHl:Destroy() end) end
+        end
+    end
+end
+TH.clearTargetVisuals = clearTargetVisuals
+
+local function createEspForPlayer(plr)
+    if plr == Player then return end
+    if TH.EspContainers[plr] then
+        for _, obj in pairs(TH.EspContainers[plr]) do if obj and obj.Parent then obj:Destroy() end end
+        TH.EspContainers[plr] = nil
+    end
+    local char = plr.Character if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart") local head = char:FindFirstChild("Head") if not hrp or not head then return end
+    local objs = {} local hum = char:FindFirstChildOfClass("Humanoid") local isTarget = (plr == TH.SelectedTarget)
+    if TH.EspState.Outline and not isTarget then
+        local hl = Instance.new("Highlight") hl.Name = "TH_Outline" hl.Adornee = char hl.FillColor = Color3.fromRGB(255,255,255)
+        hl.FillTransparency = 1 hl.OutlineColor = Color3.fromRGB(255,255,255) hl.OutlineTransparency = 0
+        hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop hl.Parent = char
+        table.insert(objs,hl)
+    end
+    if TH.EspState.Health or (TH.EspState.Name and not isTarget) then
+        local bb = Instance.new("BillboardGui") bb.Name = "TH_InfoEsp" bb.Size = UDim2.new(0,160,0,40) bb.StudsOffset = Vector3.new(0,2.8,0)
+        bb.AlwaysOnTop = true bb.Adornee = head bb.ZIndexBehavior = Enum.ZIndexBehavior.Sibling bb.Parent = head
+        if TH.EspState.Name and not isTarget then
+            local nameLbl = Instance.new("TextLabel") nameLbl.Size = UDim2.new(1,0,0,18) nameLbl.Position = UDim2.new(0,0,0,0)
+            nameLbl.BackgroundTransparency = 1 nameLbl.Text = plr.DisplayName nameLbl.TextColor3 = Color3.fromRGB(255,255,255)
+            nameLbl.TextStrokeTransparency = 0 nameLbl.TextStrokeColor3 = Color3.fromRGB(40,40,40) nameLbl.Font = Enum.Font.GothamBold
+            nameLbl.TextSize = 14 nameLbl.ZIndex = 10 nameLbl.Parent = bb
+        end
+        if TH.EspState.Health and hum then
+            local healthBg = Instance.new("Frame") healthBg.Size = UDim2.new(0.7,0,0,5) healthBg.Position = UDim2.new(0.15,0,0,isTarget and 0 or 20)
+            healthBg.BackgroundColor3 = Color3.fromRGB(30,30,30) healthBg.BorderSizePixel = 0 healthBg.ZIndex = 10 healthBg.Parent = bb
+            addCorner(healthBg,2)
+            local fill = Instance.new("Frame") fill.Name = "Fill" fill.Size = UDim2.new(1,0,1,0) fill.BackgroundColor3 = Color3.fromRGB(80,220,100)
+            fill.BorderSizePixel = 0 fill.ZIndex = 11 fill.Parent = healthBg
+            addCorner(fill,2)
+            local function updateHealth()
+                local pct = math.clamp(hum.Health/hum.MaxHealth, 0, 1) fill.Size = UDim2.new(pct,0,1,0)
+                if pct > 0.6 then fill.BackgroundColor3 = Color3.fromRGB(80,220,100)
+                elseif pct > 0.3 then fill.BackgroundColor3 = Color3.fromRGB(255,200,60)
+                else fill.BackgroundColor3 = Color3.fromRGB(255,70,70) end
+            end
+            updateHealth() hum.HealthChanged:Connect(updateHealth)
+        end
+        table.insert(objs,bb)
+    end
+    TH.EspContainers[plr] = objs
+end
+TH.createEspForPlayer = createEspForPlayer
+
+local function refreshAllEsp()
+    for _, plr in ipairs(Players:GetPlayers()) do if plr ~= Player then createEspForPlayer(plr) end end
+end
+TH.refreshAllEsp = refreshAllEsp
+
+local function updateTargetVisuals()
+    clearTargetVisuals()
+    if not TH.SelectedTarget then return end
+    local function buildBB()
+        if TargetNameLabel and TargetNameLabel.Parent then TargetNameLabel:Destroy() end TargetNameLabel = nil
+        if not TH.SelectedTarget or not TH.SelectedTarget.Character then return end
+        local char = TH.SelectedTarget.Character local head = char:FindFirstChild("Head") if not head then return end
+        local oldHl = char:FindFirstChild("TH_TargetOutline") if oldHl then oldHl:Destroy() end
+        local hl = Instance.new("Highlight") hl.Name = "TH_TargetOutline" hl.Adornee = char
+        hl.FillColor = Color3.fromRGB(255,255,255) hl.FillTransparency = 1 hl.OutlineColor = Color3.fromRGB(120,255,140)
+        hl.OutlineTransparency = 0 hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop hl.Parent = char
+        TargetHitbox = hl
+        local bb = Instance.new("BillboardGui") bb.Name = "TH_TargetNameBB" bb.Size = UDim2.new(0,160,0,40)
+        bb.StudsOffset = Vector3.new(0,2.8,0) bb.AlwaysOnTop = true bb.Adornee = head
+        bb.ZIndexBehavior = Enum.ZIndexBehavior.Sibling bb.Parent = head
+        local nameLbl = Instance.new("TextLabel") nameLbl.Size = UDim2.new(1,0,0,18) nameLbl.Position = UDim2.new(0,0,0,0)
+        nameLbl.BackgroundTransparency = 1 nameLbl.Text = "🎯 "..TH.SelectedTarget.DisplayName nameLbl.TextColor3 = Color3.fromRGB(120,255,140)
+        nameLbl.TextStrokeTransparency = 0 nameLbl.TextStrokeColor3 = Color3.fromRGB(0,0,0) nameLbl.Font = Enum.Font.GothamBold
+        nameLbl.TextSize = 14 nameLbl.ZIndex = 100 nameLbl.Parent = bb
+        TargetNameLabel = bb
+    end
+    buildBB()
+    targetCharConn = TH.SelectedTarget.CharacterAdded:Connect(function()
+        task.wait(0.5)
+        if TH.SelectedTarget then buildBB() createEspForPlayer(TH.SelectedTarget) end
+    end)
+end
+TH.updateTargetVisuals = updateTargetVisuals
+
+local function RefreshTargetList()
+    for _, v in ipairs(TargetScroll:GetChildren()) do if v:IsA("TextButton") or v:IsA("TextLabel") then v:Destroy() end end
+    local count = 0
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= Player then
+            count = count + 1
+            local btn = Instance.new("TextButton") btn.Size = UDim2.new(1,-3,0,22) btn.BackgroundColor3 = Themes[currentTheme].elementBackground
+            btn.BackgroundTransparency = 0.4 btn.Text = "  "..plr.DisplayName btn.TextColor3 = Themes[currentTheme].text
+            btn.Font = Enum.Font.Gotham btn.TextSize = 9 btn.TextXAlignment = Enum.TextXAlignment.Left btn.BorderSizePixel = 0 btn.AutoButtonColor = false btn.ZIndex = 102 btn.Parent = TargetScroll
+            addCorner(btn,4)
+            if plr == TH.SelectedTarget then btn.TextColor3 = Themes[currentTheme].accent btn.BackgroundTransparency = 0.2 end
+            btn.MouseEnter:Connect(function() tween(btn,0.15,{BackgroundTransparency = 0.15}) end)
+            btn.MouseLeave:Connect(function()
+                if plr == TH.SelectedTarget then tween(btn,0.15,{BackgroundTransparency = 0.2}) else tween(btn,0.15,{BackgroundTransparency = 0.4}) end
+            end)
+            btn.MouseButton1Click:Connect(function()
+                local oldTarget = TH.SelectedTarget
+                TH.SelectedTarget = plr
+                clearTargetVisuals()
+                if oldTarget and oldTarget ~= plr then createEspForPlayer(oldTarget) end
+                TargetSelectBtn.Text = "👤  "..plr.DisplayName TargetSelectBtn.TextColor3 = Themes[currentTheme].accent
+                tween(TargetSelectStroke,0.2,{Color = Themes[currentTheme].accent, Transparency = 0.2})
+                TargetListFrame.Visible = false TargetBackdrop.Visible = false
+                updateTargetVisuals() refreshAllEsp()
+            end)
+        end
+    end
+    if count == 0 then
+        local empty = Instance.new("TextLabel") empty.Size = UDim2.new(1,-3,0,22) empty.BackgroundTransparency = 1
+        empty.Text = "  Không có người chơi khác" empty.TextColor3 = Themes[currentTheme].subText empty.Font = Enum.Font.Gotham
+        empty.TextSize = 9 empty.TextXAlignment = Enum.TextXAlignment.Left empty.ZIndex = 102 empty.Parent = TargetScroll
+    end
+    task.defer(function() TargetScroll.CanvasSize = UDim2.new(0,0,0,TargetListLayout.AbsoluteContentSize.Y+6) end)
+end
+TargetSelectBtn.MouseButton1Click:Connect(function()
+    TargetListFrame.Visible = not TargetListFrame.Visible
+    if TargetListFrame.Visible then
+        local abs = TargetSelectBtn.AbsolutePosition local sz = TargetSelectBtn.AbsoluteSize
+        TargetListFrame.Position = UDim2.fromOffset(abs.X, abs.Y+sz.Y+4) TargetListFrame.Size = UDim2.fromOffset(sz.X, 110)
+        TargetBackdrop.Visible = true RefreshTargetList()
+    else
+        TargetBackdrop.Visible = false
+    end
+end)
+Players.PlayerRemoving:Connect(function(plr)
+    if TH.SelectedTarget == plr then
+        TH.SelectedTarget = nil TargetSelectBtn.Text = "👤  Chưa chọn mục tiêu" TargetSelectBtn.TextColor3 = Themes[currentTheme].subText
+        tween(TargetSelectStroke,0.2,{Color = Themes[currentTheme].elementStroke, Transparency = 0.4})
+        pcall(clearTargetVisuals) pcall(refreshAllEsp)
+    end
+    if TargetListFrame.Visible then task.defer(RefreshTargetList) else TargetBackdrop.Visible = false end
+end)
+
+local ToolsSectionLbl = Instance.new("TextLabel") ToolsSectionLbl.Size = UDim2.new(1,0,0,14) ToolsSectionLbl.BackgroundTransparency = 1
+ToolsSectionLbl.Text = "CÔNG CỤ" ToolsSectionLbl.TextColor3 = tAim.subText ToolsSectionLbl.Font = Enum.Font.GothamBold
+ToolsSectionLbl.TextSize = 9 ToolsSectionLbl.TextXAlignment = Enum.TextXAlignment.Left ToolsSectionLbl.ZIndex = 5 ToolsSectionLbl.Parent = AimPage
+setLO(ToolsSectionLbl,5)
+
+local NetMod = ReplicatedStorage:FindFirstChild("Modules") and ReplicatedStorage.Modules:FindFirstChild("Net")
+local snowRemote = NetMod and NetMod:FindFirstChild("RE/snowballLauncherFire")
+local rpgRemote = NetMod and NetMod:FindFirstChild("RE/RPG_Fire")
+local rpgReloadRemote = NetMod and NetMod:FindFirstChild("RE/RPG_Reload")
+local VALID_SNOW = {["Snowball Launcher"] = true, ["Golden Snowball Launcher"] = true}
+local VALID_RPG = {["RPG"] = true}
+local function getToolsByList(valid)
+    local tools = {} local char = Player.Character local backpack = Player:FindFirstChild("Backpack")
+    if char then for _, v in pairs(char:GetChildren()) do if v:IsA("Tool") and valid[v.Name] then table.insert(tools,v) end end end
+    if backpack then for _, v in pairs(backpack:GetChildren()) do if v:IsA("Tool") and valid[v.Name] then table.insert(tools,v) end end end
+    return tools
+end
+local function giveBoard()
+    pcall(function()
+        local board local char = Player.Character if not char then return end
+        for _, tool in pairs(char:GetChildren()) do if tool:IsA("Tool") and string.find(string.lower(tool.Name),"board") then board = tool break end end
+        if not board then
+            local backpack = Player:FindFirstChild("Backpack")
+            if backpack then for _, tool in pairs(backpack:GetChildren()) do if tool:IsA("Tool") and string.find(string.lower(tool.Name),"board") then board = tool break end end end
+        end
+        if not board then return end
+        if board.Parent ~= char then
+            local hum = char:FindFirstChildOfClass("Humanoid")
+            if hum then hum:EquipTool(board) else board.Parent = char end
+            task.wait(0.15)
+        end
+        if board:IsDescendantOf(char) then pcall(function() board:Activate() end) end
+    end)
+end
+
+local hitboxEnabled = false local hitboxSize = 20
+local HB = {GAP = 5, MIN = 4, data = {}}
+function HB.safeSize(dist) if not dist or dist <= 0 then return hitboxSize end return math.clamp(dist-HB.GAP, math.min(HB.MIN,hitboxSize), hitboxSize) end
+function HB.myHrp() local char = Player.Character return char and char:FindFirstChild("HumanoidRootPart") or nil end
+function HB.apply(plr, size)
+    if plr == Player then return end
+    local char = plr.Character local hrp = char and char:FindFirstChild("HumanoidRootPart") if not hrp then return end
+    if not HB.data[hrp] then HB.data[hrp] = {Size = hrp.Size, Transparency = hrp.Transparency, Color = hrp.Color, Material = hrp.Material, CanCollide = hrp.CanCollide} end
+    local s = size or hitboxSize
+    hrp.Size = Vector3.new(s,s,s) hrp.Transparency = 1 hrp.Color = Color3.fromRGB(0,0,0) hrp.Material = Enum.Material.Neon hrp.CanCollide = false
+end
+function HB.revert(hrp)
+    local d = HB.data[hrp] HB.data[hrp] = nil if not d then return end
+    if hrp and hrp.Parent then
+        pcall(function() hrp.Size = d.Size hrp.Transparency = d.Transparency hrp.Color = d.Color hrp.Material = d.Material hrp.CanCollide = d.CanCollide end)
+    end
+end
+function HB.clean()
+    local list = {}
+    for hrp in pairs(HB.data) do if not hrp.Parent then table.insert(list,hrp) end end
+    for _, hrp in ipairs(list) do HB.data[hrp] = nil end
+end
+function HB.reapply(plr)
+    local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+    local myHrp = HB.myHrp()
+    local d = (hrp and myHrp) and (hrp.Position - myHrp.Position).Magnitude or nil
+    HB.apply(plr, HB.safeSize(d))
+end
+local function setHitboxEnabled(state, size)
+    hitboxEnabled = state
+    if state then
+        local myHrp = HB.myHrp()
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= Player then
+                local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+                local d = (hrp and myHrp) and (hrp.Position - myHrp.Position).Magnitude or nil
+                local safe = HB.safeSize(d) HB.apply(plr, (size and math.min(size,safe)) or safe)
+            end
+        end
+    else
+        local list = {} for hrp in pairs(HB.data) do table.insert(list,hrp) end
+        for _, hrp in ipairs(list) do HB.revert(hrp) end HB.clean()
+    end
+end
+TH.setHitboxEnabled = setHitboxEnabled
+Players.PlayerAdded:Connect(function(plr) plr.CharacterAdded:Connect(function() task.wait(0.5) if hitboxEnabled then HB.reapply(plr) end end) end)
+Players.PlayerRemoving:Connect(function(plr) local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") if hrp then HB.revert(hrp) end end)
+
+local lastVelocity = Vector3.zero
+local function getSmartPrediction(origin, hrp)
+    local velocity = hrp.AssemblyLinearVelocity local smoothVelocity = (velocity + lastVelocity)/2 lastVelocity = velocity
+    local distance = (hrp.Position - origin).Magnitude local predictTime = math.clamp(distance/110, 0.07, 0.32)
+    local verticalOffset = 0 if math.abs(velocity.Y) > 2 then verticalOffset = velocity.Y*0.12 end
+    local predictedPos = hrp.Position + smoothVelocity*predictTime + Vector3.new(0,verticalOffset,0)
+    return predictedPos - Vector3.new(0,2.2,0)
+end
+local function fireSnowOnce()
+    if not TH.SelectedTarget or not snowRemote then return end
+    local char = Player.Character if not char then return end
+    local targetChar = TH.SelectedTarget.Character if not targetChar then return end
+    local targetHum = targetChar:FindFirstChildOfClass("Humanoid") if not targetHum or targetHum.Health <= 0 then return end
+    local hrp = targetChar:FindFirstChild("HumanoidRootPart") if not hrp then return end
+    local oldTool = char:FindFirstChildOfClass("Tool")
+    local origin = char:FindFirstChild("Head") and char.Head.Position or (char.HumanoidRootPart and char.HumanoidRootPart.Position) or Vector3.zero
+    do
+        local look = (hrp.Position - origin).Unit
+        local function partContains(part,p) local lp = part.CFrame:PointToObjectSpace(p) local h = part.Size*0.5 return math.abs(lp.X) <= h.X and math.abs(lp.Y) <= h.Y and math.abs(lp.Z) <= h.Z end
+        for _ = 1,15 do
+            local inside = false
+            for _, v in ipairs(char:GetChildren()) do if v:IsA("BasePart") and partContains(v,origin) then inside = true break end end
+            if not inside then break end origin = origin + look*0.8
+        end
+    end
+    local targetPos = getSmartPrediction(origin, hrp) local direction = (targetPos - origin).Unit
+    local tools = getToolsByList(VALID_SNOW) if #tools == 0 then return end
+    for _, tool in ipairs(tools) do tool.Parent = char end
+    RunService.Heartbeat:Wait()
+    for i = 1, #tools do pcall(function() snowRemote:FireServer(origin, direction, targetPos) end) end
+    if oldTool then
+        local hum = char:FindFirstChildOfClass("Humanoid") if hum then pcall(function() hum:UnequipTools() end) end
+        task.wait() oldTool.Parent = char RunService.Heartbeat:Wait()
+    end
+    giveBoard()
+end
+local function getGroundPosition(hrp)
+    if not hrp then return nil end
+    local origin = hrp.Position + Vector3.new(0,2,0) local direction = Vector3.new(0,-1000,0)
+    local filter = {}
+    local function addCharParts(char) if not char then return end for _, p in ipairs(char:GetDescendants()) do if p:IsA("BasePart") then table.insert(filter,p) end end end
+    addCharParts(hrp.Parent) addCharParts(Player.Character)
+    local params = RaycastParams.new() params.FilterType = Enum.RaycastFilterType.Exclude params.FilterDescendantsInstances = filter params.IgnoreWater = true
+    local result = workspace:Raycast(origin, direction, params)
+    if result and result.Position then return Vector3.new(hrp.Position.X, result.Position.Y, hrp.Position.Z) end
+    local fallbackY = workspace.FallenPartsDestroyHeight + 5
+    return Vector3.new(hrp.Position.X, fallbackY, hrp.Position.Z)
+end
+local function fireRpgOnce()
+    if not TH.SelectedTarget or not rpgRemote then return end
+    local char = Player.Character if not char then return end
+    local targetChar = TH.SelectedTarget.Character if not targetChar then return end
+    local targetHum = targetChar:FindFirstChildOfClass("Humanoid") if not targetHum or targetHum.Health <= 0 then return end
+    local hrp = targetChar:FindFirstChild("HumanoidRootPart") if not hrp then return end
+    local tools = getToolsByList(VALID_RPG) local rpg = tools[1] if not rpg then return end
+    local oldTool = char:FindFirstChildOfClass("Tool") rpg.Parent = char task.wait(0.02)
+    local aimPoint = getGroundPosition(hrp) if not aimPoint then return end
+    pcall(function() rpgRemote:FireServer(aimPoint) end)
+    pcall(function() if rpgReloadRemote then rpgReloadRemote:FireServer() end end)
+    task.wait(0.6)
+    local hum = char:FindFirstChildOfClass("Humanoid") if hum then hum:UnequipTools() end
+    if oldTool then task.wait() oldTool.Parent = char end
+    giveBoard()
+end
+
+local isAimLocked = false local aimGuiRefs = {}
+local function updateAimLockVisuals() for _, ref in pairs(aimGuiRefs) do if ref and ref.gui and ref.gui.Parent and ref.refresh then ref.refresh() end end end
+local function createAimGui(id, title, fireFunc, defaultPos)
+    if aimGuiRefs[id] and aimGuiRefs[id].gui and aimGuiRefs[id].gui.Parent then aimGuiRefs[id].gui:Destroy() end
+    local gui = Instance.new("ScreenGui") gui.Name = "TeungHeuiAim_"..id gui.ResetOnSpawn = false gui.IgnoreGuiInset = true
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling gui.DisplayOrder = 2000 gui.Parent = PlayerGui
+    local t = Themes[currentTheme] local accent = t.accent
+    local frame = Instance.new("Frame") frame.Size = UDim2.new(0,100,0,44) frame.Position = defaultPos
+    frame.BackgroundColor3 = t.elementBackground frame.BackgroundTransparency = 0.05 frame.BorderSizePixel = 0 frame.Active = true frame.ZIndex = 2 frame.Parent = gui
+    addCorner(frame,10)
+    local stroke = addStroke(frame, accent, 2, 0.1)
+    local fireBtn = Instance.new("TextButton") fireBtn.Size = UDim2.new(1,0,1,0) fireBtn.BackgroundTransparency = 1
+    fireBtn.Text = title fireBtn.TextColor3 = accent fireBtn.Font = Enum.Font.GothamBold fireBtn.TextSize = 16
+    fireBtn.BorderSizePixel = 0 fireBtn.AutoButtonColor = false fireBtn.ZIndex = 3 fireBtn.Parent = frame
+    local dragHint = Instance.new("TextLabel") dragHint.Size = UDim2.new(0,12,0,12) dragHint.Position = UDim2.new(1,-14,0,2)
+    dragHint.BackgroundTransparency = 1 dragHint.Text = "✥" dragHint.TextColor3 = t.subText dragHint.Font = Enum.Font.GothamBold
+    dragHint.TextSize = 9 dragHint.ZIndex = 4 dragHint.Parent = frame
+    local warnLbl = Instance.new("TextLabel") warnLbl.Size = UDim2.new(1,0,0,10) warnLbl.Position = UDim2.new(0,0,1,1)
+    warnLbl.BackgroundTransparency = 1 warnLbl.Text = "⚠ Chưa chọn mục tiêu" warnLbl.TextColor3 = Color3.fromRGB(255,170,60)
+    warnLbl.Font = Enum.Font.GothamBold warnLbl.TextSize = 7 warnLbl.TextTransparency = 1 warnLbl.ZIndex = 5 warnLbl.Parent = frame
+    local warningActive = false
+    local function showWarning()
+        if warningActive then return end warningActive = true warnLbl.TextTransparency = 0
+        local origX = frame.Position.X.Offset
+        for i = 1, 3 do
+            frame.Position = UDim2.new(frame.Position.X.Scale, origX+3, frame.Position.Y.Scale, frame.Position.Y.Offset) task.wait(0.04)
+            frame.Position = UDim2.new(frame.Position.X.Scale, origX-3, frame.Position.Y.Scale, frame.Position.Y.Offset) task.wait(0.04)
+        end
+        frame.Position = UDim2.new(frame.Position.X.Scale, origX, frame.Position.Y.Scale, frame.Position.Y.Offset) task.wait(0.9)
+        tween(warnLbl,0.2,{TextTransparency = 1}) warningActive = false
+    end
+    local fireCooldown = false local dragging = false local dragInput = nil local dragStart = nil local startPos = nil local didMove = false
+    fireBtn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input dragStart = input.Position startPos = frame.Position didMove = false dragging = not isAimLocked
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if not gui.Parent then return end if input ~= dragInput then return end if not dragging then return end
+        local delta = input.Position - dragStart
+        if delta.Magnitude > 5 then didMove = true frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset+delta.X, startPos.Y.Scale, startPos.Y.Offset+delta.Y) end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if not gui.Parent then return end if input ~= dragInput then return end
+        local wasClick = not didMove dragging = false dragInput = nil
+        if wasClick and isAimLocked then
+            if not TH.SelectedTarget then showWarning() return end
+            if fireCooldown then return end
+            fireCooldown = true task.spawn(function() pcall(fireFunc) end) task.delay(1.0,function() fireCooldown = false end)
+        end
+    end)
+    local function refresh()
+        if isAimLocked then
+            stroke.Color = accent stroke.Transparency = 0.05 dragHint.Text = "🔒" dragHint.TextColor3 = accent fireBtn.TextColor3 = accent
+        else
+            stroke.Color = accent stroke.Transparency = 0.35 dragHint.Text = "✥" dragHint.TextColor3 = t.subText fireBtn.TextColor3 = accent
+        end
+    end
+    refresh()
+    aimGuiRefs[id] = {gui = gui, frame = frame, refresh = refresh}
+    return aimGuiRefs[id]
+end
+TH.aimGuiRefs = aimGuiRefs
+
+local SpawnRow = Instance.new("Frame") SpawnRow.Size = UDim2.new(1,0,0,36) SpawnRow.BackgroundTransparency = 1 SpawnRow.ZIndex = 5 SpawnRow.Parent = AimPage
+setLO(SpawnRow,6)
+local SnowAimBtn = Instance.new("TextButton") SnowAimBtn.Size = UDim2.new(0.5,-3,0,36) SnowAimBtn.Position = UDim2.new(0,0,0,0)
+SnowAimBtn.BackgroundColor3 = tAim.elementBackground SnowAimBtn.BackgroundTransparency = 0.1 SnowAimBtn.Text = "❄  SNOW"
+SnowAimBtn.TextColor3 = tAim.accent SnowAimBtn.Font = Enum.Font.GothamBold SnowAimBtn.TextSize = 11
+SnowAimBtn.BorderSizePixel = 0 SnowAimBtn.AutoButtonColor = false SnowAimBtn.ZIndex = 5 SnowAimBtn.Parent = SpawnRow
+addCorner(SnowAimBtn,6)
+local SnowAimStroke = addStroke(SnowAimBtn, tAim.accent, 1, 0.3)
+SnowAimBtn.MouseEnter:Connect(function() tween(SnowAimBtn,0.15,{BackgroundTransparency = 0}) tween(SnowAimStroke,0.15,{Transparency = 0}) end)
+SnowAimBtn.MouseLeave:Connect(function() tween(SnowAimBtn,0.15,{BackgroundTransparency = 0.1}) tween(SnowAimStroke,0.15,{Transparency = 0.3}) end)
+local RpgAimBtn = Instance.new("TextButton") RpgAimBtn.Size = UDim2.new(0.5,-3,0,36) RpgAimBtn.Position = UDim2.new(0.5,3,0,0)
+RpgAimBtn.BackgroundColor3 = tAim.elementBackground RpgAimBtn.BackgroundTransparency = 0.1 RpgAimBtn.Text = "🚀  RPG"
+RpgAimBtn.TextColor3 = tAim.accent RpgAimBtn.Font = Enum.Font.GothamBold RpgAimBtn.TextSize = 11
+RpgAimBtn.BorderSizePixel = 0 RpgAimBtn.AutoButtonColor = false RpgAimBtn.ZIndex = 5 RpgAimBtn.Parent = SpawnRow
+addCorner(RpgAimBtn,6)
+local RpgAimStroke = addStroke(RpgAimBtn, tAim.accent, 1, 0.3)
+RpgAimBtn.MouseEnter:Connect(function() tween(RpgAimBtn,0.15,{BackgroundTransparency = 0}) tween(RpgAimStroke,0.15,{Transparency = 0}) end)
+RpgAimBtn.MouseLeave:Connect(function() tween(RpgAimBtn,0.15,{BackgroundTransparency = 0.1}) tween(RpgAimStroke,0.15,{Transparency = 0.3}) end)
+local snowAimOn = false local rpgAimOn = false
+SnowAimBtn.MouseButton1Click:Connect(function()
+    snowAimOn = not snowAimOn
+    if snowAimOn then
+        SnowAimBtn.Text = "❄  SNOW ON" SnowAimBtn.BackgroundColor3 = tAim.accent SnowAimBtn.TextColor3 = tAim.tabSelectedText
+        tween(SnowAimStroke,0.2,{Color = tAim.accentLight, Transparency = 0})
+        createAimGui("snow","❄ SNOW",fireSnowOnce,UDim2.new(0.5,-120,0.5,-22))
+    else
+        SnowAimBtn.Text = "❄  SNOW OFF" SnowAimBtn.BackgroundColor3 = tAim.elementBackground SnowAimBtn.TextColor3 = tAim.accent
+        tween(SnowAimStroke,0.2,{Color = tAim.accent, Transparency = 0.3})
+        if aimGuiRefs["snow"] and aimGuiRefs["snow"].gui then aimGuiRefs["snow"].gui:Destroy() aimGuiRefs["snow"] = nil end
+    end
+end)
+RpgAimBtn.MouseButton1Click:Connect(function()
+    rpgAimOn = not rpgAimOn
+    if rpgAimOn then
+        RpgAimBtn.Text = "🚀  RPG ON" RpgAimBtn.BackgroundColor3 = tAim.accent RpgAimBtn.TextColor3 = tAim.tabSelectedText
+        tween(RpgAimStroke,0.2,{Color = tAim.accentLight, Transparency = 0})
+        createAimGui("rpg","🚀 RPG",fireRpgOnce,UDim2.new(0.5,20,0.5,-22))
+    else
+        RpgAimBtn.Text = "🚀  RPG OFF" RpgAimBtn.BackgroundColor3 = tAim.elementBackground RpgAimBtn.TextColor3 = tAim.accent
+        tween(RpgAimStroke,0.2,{Color = tAim.accent, Transparency = 0.3})
+        if aimGuiRefs["rpg"] and aimGuiRefs["rpg"].gui then aimGuiRefs["rpg"].gui:Destroy() aimGuiRefs["rpg"] = nil end
+    end
+end)
+
+local LockAimBtn = Instance.new("TextButton") LockAimBtn.Size = UDim2.new(1,0,0,30) LockAimBtn.BackgroundColor3 = tAim.elementBackground
+LockAimBtn.BackgroundTransparency = 0.15 LockAimBtn.Text = "🔓  MỞ KHOÁ" LockAimBtn.TextColor3 = tAim.accent
+LockAimBtn.Font = Enum.Font.GothamBold LockAimBtn.TextSize = 10 LockAimBtn.BorderSizePixel = 0 LockAimBtn.AutoButtonColor = false
+LockAimBtn.ZIndex = 5 LockAimBtn.Parent = AimPage
+setLO(LockAimBtn,7)
+addCorner(LockAimBtn,6)
+local LockAimStroke = addStroke(LockAimBtn, tAim.accent, 1.2, 0.3)
+LockAimBtn.MouseButton1Click:Connect(function()
+    isAimLocked = not isAimLocked
+    if isAimLocked then
+        LockAimBtn.Text = "🔒  ĐÃ KHOÁ" LockAimBtn.BackgroundColor3 = tAim.accent LockAimBtn.TextColor3 = tAim.tabSelectedText
+        tween(LockAimStroke,0.2,{Color = tAim.accentLight, Transparency = 0})
+    else
+        LockAimBtn.Text = "🔓  MỞ KHOÁ" LockAimBtn.BackgroundColor3 = tAim.elementBackground LockAimBtn.TextColor3 = tAim.accent
+        tween(LockAimStroke,0.2,{Color = tAim.accent, Transparency = 0.3})
+    end
+    updateAimLockVisuals()
+end)
+local HintLbl = Instance.new("TextLabel") HintLbl.Size = UDim2.new(1,0,0,36) HintLbl.BackgroundTransparency = 1
+HintLbl.Text = "💡 SNOW: tool 1 chờ 0.02s, tool 2 chờ 0.08s. Smart prediction dự đoán vị trí + aim chest, không qua đầu." HintLbl.TextColor3 = tAim.subText
+HintLbl.Font = Enum.Font.Gotham HintLbl.TextSize = 9 HintLbl.TextWrapped = true HintLbl.TextXAlignment = Enum.TextXAlignment.Left
+HintLbl.TextYAlignment = Enum.TextYAlignment.Top HintLbl.ZIndex = 5 HintLbl.Parent = AimPage
+setLO(HintLbl,20)
+
+local EspPage = CreatePage("Esp")
+local tEsp = Themes[currentTheme]
+local EspHeader = Instance.new("TextLabel") EspHeader.Size = UDim2.new(1,0,0,20) EspHeader.BackgroundTransparency = 1
+EspHeader.Text = "👁  ESP" EspHeader.TextColor3 = tEsp.accent EspHeader.Font = Enum.Font.GothamBold
+EspHeader.TextSize = 12 EspHeader.TextXAlignment = Enum.TextXAlignment.Left EspHeader.ZIndex = 5 EspHeader.Parent = EspPage
+setLO(EspHeader,1)
+local cashEspParts = {}
+local function createCashEsp(part)
+    if not part or not part:IsA("BasePart") then return end if cashEspParts[part] then return end
+    local hl = Instance.new("Highlight") hl.Name = "TH_CashEsp" hl.Adornee = part hl.FillColor = Color3.fromRGB(80,255,120)
+    hl.FillTransparency = 1 hl.OutlineColor = Color3.fromRGB(80,255,120) hl.OutlineTransparency = 0
+    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop hl.Parent = part
+    cashEspParts[part] = hl hl.Destroying:Connect(function() cashEspParts[part] = nil end)
+end
+local function scanCash() for _, obj in ipairs(workspace:GetDescendants()) do if obj:IsA("BasePart") and obj.Name == "Cash" then createCashEsp(obj) end end end
+local function clearCashEsp() for part, hl in pairs(cashEspParts) do if hl and hl.Parent then hl:Destroy() end end cashEspParts = {} end
+workspace.DescendantAdded:Connect(function(obj) if TH.EspState.Cash and obj:IsA("BasePart") and obj.Name == "Cash" then createCashEsp(obj) end end)
+TH.clearCashEsp = clearCashEsp
+
+local function makeEspRow(parent, label, order, onToggle)
+    local row = Instance.new("Frame") row.Size = UDim2.new(1,0,0,22) row.BackgroundColor3 = tEsp.elementBackground
+    row.BackgroundTransparency = 0.4 row.BorderSizePixel = 0 row.ZIndex = 5 row.Parent = parent
+    setLO(row, 2+order) addCorner(row,4)
+    local lbl = Instance.new("TextLabel") lbl.Size = UDim2.new(1,-50,1,0) lbl.Position = UDim2.new(0,10,0,0)
+    lbl.BackgroundTransparency = 1 lbl.Text = label lbl.TextColor3 = tEsp.text lbl.Font = Enum.Font.Gotham
+    lbl.TextSize = 10 lbl.TextXAlignment = Enum.TextXAlignment.Left lbl.ZIndex = 6 lbl.Parent = row
+    local bg = Instance.new("Frame") bg.Size = UDim2.new(0,28,0,14) bg.Position = UDim2.new(1,-36,0.5,-7)
+    bg.BackgroundColor3 = tEsp.elementStroke bg.BorderSizePixel = 0 bg.ZIndex = 6 bg.Parent = row
+    addCorner(bg,999)
+    local knob = Instance.new("Frame") knob.Size = UDim2.new(0,10,0,10) knob.Position = UDim2.new(0,2,0.5,-5)
+    knob.BackgroundColor3 = tEsp.subText knob.BorderSizePixel = 0 knob.ZIndex = 7 knob.Parent = bg
+    addCorner(knob,999)
+    local btn = Instance.new("TextButton") btn.Size = UDim2.new(1,0,1,0) btn.BackgroundTransparency = 1 btn.Text = "" btn.ZIndex = 8 btn.Parent = row
+    local state = false
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        if state then
+            tween(bg,0.15,{BackgroundColor3 = tEsp.accent})
+            tween(knob,0.15,{Position = UDim2.new(1,-12,0.5,-5), BackgroundColor3 = tEsp.tabSelectedText})
+        else
+            tween(bg,0.15,{BackgroundColor3 = tEsp.elementStroke})
+            tween(knob,0.15,{Position = UDim2.new(0,2,0.5,-5), BackgroundColor3 = tEsp.subText})
+        end
+        if onToggle then onToggle(state) end
+    end)
+end
+makeEspRow(EspPage, "ESP Outline", 1, function(s) TH.EspState.Outline = s refreshAllEsp() end)
+makeEspRow(EspPage, "ESP Tên", 2, function(s) TH.EspState.Name = s refreshAllEsp() end)
+makeEspRow(EspPage, "ESP Máu", 3, function(s) TH.EspState.Health = s refreshAllEsp() end)
+makeEspRow(EspPage, "ESP Tiền (Cash)", 4, function(s) TH.EspState.Cash = s if s then scanCash() else clearCashEsp() end end)
+
+Players.PlayerAdded:Connect(function(plr) plr.CharacterAdded:Connect(function() task.wait(0.5) if plr ~= Player then createEspForPlayer(plr) end end) end)
+Player.CharacterAdded:Connect(function() task.wait(0.5) refreshAllEsp() if TH.SelectedTarget then updateTargetVisuals() end end)
+
+local CustomizePage = CreatePage("Customize")
+local tCustom = Themes[currentTheme]
+local MovementHeader = Instance.new("TextLabel") MovementHeader.Size = UDim2.new(1,0,0,22) MovementHeader.BackgroundTransparency = 1
+MovementHeader.Text = "🏃  Di chuyển" MovementHeader.TextColor3 = tCustom.accent MovementHeader.Font = Enum.Font.GothamBold
+MovementHeader.TextSize = 13 MovementHeader.TextXAlignment = Enum.TextXAlignment.Left MovementHeader.ZIndex = 5 MovementHeader.Parent = CustomizePage
+MovementHeader.LayoutOrder = 1
+local MovementDesc = Instance.new("TextLabel") MovementDesc.Size = UDim2.new(1,0,0,42) MovementDesc.BackgroundTransparency = 1
+MovementDesc.Text = "⚠ Speed giới hạn 80 để tránh rubberband. Jump > 50 vẫn có thể bị anti-cheat flag. Bật công tắt để áp dụng."
+MovementDesc.TextColor3 = Color3.fromRGB(255,160,90) MovementDesc.Font = Enum.Font.Gotham MovementDesc.TextSize = 11
+MovementDesc.TextWrapped = true MovementDesc.TextXAlignment = Enum.TextXAlignment.Left MovementDesc.TextYAlignment = Enum.TextYAlignment.Top
+MovementDesc.ZIndex = 5 MovementDesc.Parent = CustomizePage MovementDesc.LayoutOrder = 2
+local SpeedSlider = CreateSlider({parent = CustomizePage, name = "Tốc độ chạy", min = 16, max = 80, default = 16, decimals = 0, warnThreshold = 70, hasToggle = true, toggleDefault = false, callback = function(v) end})
+SpeedSlider.frame.LayoutOrder = 3
+local JumpSlider = CreateSlider({parent = CustomizePage, name = "Lực nhảy", min = 7.2, max = 100, default = 7.2, decimals = 1, warnThreshold = 50, hasToggle = true, toggleDefault = false, callback = function(v) end})
+JumpSlider.frame.LayoutOrder = 4
+
+local HitboxHeader = Instance.new("TextLabel") HitboxHeader.Size = UDim2.new(1,0,0,22) HitboxHeader.BackgroundTransparency = 1
+HitboxHeader.Text = "🥊  Hitbox" HitboxHeader.TextColor3 = tCustom.accent HitboxHeader.Font = Enum.Font.GothamBold
+HitboxHeader.TextSize = 13 HitboxHeader.TextXAlignment = Enum.TextXAlignment.Left HitboxHeader.ZIndex = 5 HitboxHeader.Parent = CustomizePage
+HitboxHeader.LayoutOrder = 5
+local HitboxDesc = Instance.new("TextLabel") HitboxDesc.Size = UDim2.new(1,0,0,30) HitboxDesc.BackgroundTransparency = 1
+HitboxDesc.Text = "Expand Hitbox: khi đấm, hitbox tự lan sang mọi người trong bán kính Hitbox Size." HitboxDesc.TextColor3 = tCustom.subText
+HitboxDesc.Font = Enum.Font.Gotham HitboxDesc.TextSize = 10 HitboxDesc.TextWrapped = true HitboxDesc.TextXAlignment = Enum.TextXAlignment.Left
+HitboxDesc.TextYAlignment = Enum.TextYAlignment.Top HitboxDesc.ZIndex = 5 HitboxDesc.Parent = CustomizePage HitboxDesc.LayoutOrder = 6
+local ExpandHitboxRow = Instance.new("Frame") ExpandHitboxRow.Size = UDim2.new(1,0,0,30) ExpandHitboxRow.BackgroundColor3 = tCustom.elementBackground
+ExpandHitboxRow.BackgroundTransparency = 0.3 ExpandHitboxRow.BorderSizePixel = 0 ExpandHitboxRow.ZIndex = 5 ExpandHitboxRow.Parent = CustomizePage
+ExpandHitboxRow.LayoutOrder = 7
+addCorner(ExpandHitboxRow,6) addStroke(ExpandHitboxRow, tCustom.elementStroke, 1, 0.4)
+local ExpandHitboxLbl = Instance.new("TextLabel") ExpandHitboxLbl.Size = UDim2.new(1,-60,1,0) ExpandHitboxLbl.Position = UDim2.new(0,10,0,0)
+ExpandHitboxLbl.BackgroundTransparency = 1 ExpandHitboxLbl.Text = "🥊  Expand Hitbox" ExpandHitboxLbl.TextColor3 = tCustom.text
+ExpandHitboxLbl.Font = Enum.Font.GothamBold ExpandHitboxLbl.TextSize = 10 ExpandHitboxLbl.TextXAlignment = Enum.TextXAlignment.Left
+ExpandHitboxLbl.ZIndex = 6 ExpandHitboxLbl.Parent = ExpandHitboxRow
+local ExpandHitboxStatus = Instance.new("TextLabel") ExpandHitboxStatus.Size = UDim2.new(0,40,1,0) ExpandHitboxStatus.Position = UDim2.new(1,-50,0,0)
+ExpandHitboxStatus.BackgroundTransparency = 1 ExpandHitboxStatus.Text = "OFF" ExpandHitboxStatus.TextColor3 = tCustom.subText
+ExpandHitboxStatus.Font = Enum.Font.GothamBold ExpandHitboxStatus.TextSize = 9 ExpandHitboxStatus.TextXAlignment = Enum.TextXAlignment.Right
+ExpandHitboxStatus.ZIndex = 6 ExpandHitboxStatus.Parent = ExpandHitboxRow
+local ExpandHitboxBtn = Instance.new("TextButton") ExpandHitboxBtn.Size = UDim2.new(1,0,1,0) ExpandHitboxBtn.BackgroundTransparency = 1
+ExpandHitboxBtn.Text = "" ExpandHitboxBtn.ZIndex = 7 ExpandHitboxBtn.Parent = ExpandHitboxRow
+TH.expandEnabled = false TH.expandConn = nil TH.auraDistance = 10
+local function isMine(obj)
+    local myChar = Player.Character if not myChar then return false end
+    local weld = obj:FindFirstChildWhichIsA("WeldConstraint") or obj:FindFirstChildWhichIsA("Weld") or obj:FindFirstChildWhichIsA("Motor6D")
+    if weld and weld.Part0 then local model = weld.Part0:FindFirstAncestorWhichIsA("Model") if model == myChar then return true end end
+    for _, d in ipairs(obj:GetDescendants()) do
+        if d:IsA("WeldConstraint") or d:IsA("Weld") or d:IsA("Motor6D") then
+            local p0 = d.Part0 if p0 and p0:IsDescendantOf(myChar) then return true end
+            if d.Part1 and d.Part1:IsDescendantOf(myChar) then return true end
+        end
+    end
+    return false
+end
+local function handleExpandHitbox(obj)
+    if not TH.expandEnabled then return end if obj.Name ~= "Hitbox" then return end if not isMine(obj) then return end
+    local myChar = Player.Character local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart") if not myRoot then return end
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= Player and plr.Character then
+            local root = plr.Character:FindFirstChild("HumanoidRootPart")
+            if root then local dist = (root.Position - myRoot.Position).Magnitude if dist <= TH.auraDistance then pcall(function() firetouchinterest(obj,root,0) end) end end
+        end
+    end
+end
+ExpandHitboxBtn.MouseButton1Click:Connect(function()
+    TH.expandEnabled = not TH.expandEnabled
+    if TH.expandEnabled then
+        ExpandHitboxStatus.Text = "ON" ExpandHitboxStatus.TextColor3 = tCustom.accent tween(ExpandHitboxRow,0.2,{BackgroundTransparency = 0.15})
+        local debris = workspace:FindFirstChild("Debris")
+        if debris then
+            TH.expandConn = debris.ChildAdded:Connect(function(child) task.wait() handleExpandHitbox(child) end)
+        else
+            TH.expandConn = workspace.DescendantAdded:Connect(function(child) if child.Name == "Hitbox" then task.wait() handleExpandHitbox(child) end end)
+        end
+    else
+        ExpandHitboxStatus.Text = "OFF" ExpandHitboxStatus.TextColor3 = tCustom.subText tween(ExpandHitboxRow,0.2,{BackgroundTransparency = 0.3})
+        if TH.expandConn then TH.expandConn:Disconnect() TH.expandConn = nil end
+    end
+end)
+local ExpandHitboxSlider = CreateSlider({parent = CustomizePage, name = "Hitbox Size", min = 5, max = 25, default = 10, decimals = 0, callback = function(v) TH.auraDistance = v end})
+ExpandHitboxSlider.frame.LayoutOrder = 8
+
+local ThemeHeader = Instance.new("TextLabel") ThemeHeader.Size = UDim2.new(1,0,0,22) ThemeHeader.BackgroundTransparency = 1
+ThemeHeader.Text = "🎨  Giao diện" ThemeHeader.TextColor3 = tCustom.accent ThemeHeader.Font = Enum.Font.GothamBold
+ThemeHeader.TextSize = 13 ThemeHeader.TextXAlignment = Enum.TextXAlignment.Left ThemeHeader.ZIndex = 5 ThemeHeader.Parent = CustomizePage
+ThemeHeader.LayoutOrder = 9
+local ThemeToggleBtn = Instance.new("TextButton") ThemeToggleBtn.Size = UDim2.new(1,0,0,28) ThemeToggleBtn.BackgroundColor3 = tCustom.elementBackground
+ThemeToggleBtn.BackgroundTransparency = 0.2 ThemeToggleBtn.Text = "▼  Mở danh sách giao diện" ThemeToggleBtn.TextColor3 = tCustom.text
+ThemeToggleBtn.Font = Enum.Font.GothamBold ThemeToggleBtn.TextSize = 11 ThemeToggleBtn.TextXAlignment = Enum.TextXAlignment.Left
+ThemeToggleBtn.BorderSizePixel = 0 ThemeToggleBtn.AutoButtonColor = false ThemeToggleBtn.ZIndex = 5 ThemeToggleBtn.Parent = CustomizePage
+ThemeToggleBtn.LayoutOrder = 10
+addCorner(ThemeToggleBtn,6)
+local ThemeToggleStroke = addStroke(ThemeToggleBtn, tCustom.elementStroke, 1, 0.4)
+local ThemeTogglePad = Instance.new("UIPadding") ThemeTogglePad.PaddingLeft = UDim.new(0,12) ThemeTogglePad.Parent = ThemeToggleBtn
+local ThemeGridContainer = Instance.new("Frame") ThemeGridContainer.Size = UDim2.new(1,0,0,0) ThemeGridContainer.ClipsDescendants = true
+ThemeGridContainer.BackgroundTransparency = 1 ThemeGridContainer.Visible = false ThemeGridContainer.ZIndex = 5 ThemeGridContainer.Parent = CustomizePage
+ThemeGridContainer.LayoutOrder = 11
+local Grid = Instance.new("Frame") Grid.Size = UDim2.new(1,0,0,210) Grid.BackgroundTransparency = 1 Grid.ZIndex = 5 Grid.Parent = ThemeGridContainer
+local GridLayout = Instance.new("UIGridLayout") GridLayout.CellSize = UDim2.new(0,175,0,96) GridLayout.CellPadding = UDim2.new(0,8,0,10)
+GridLayout.SortOrder = Enum.SortOrder.LayoutOrder GridLayout.FillDirectionMaxCells = 2 GridLayout.Parent = Grid
+local themeExpanded = false
+local function SetThemeExpanded(state)
+    themeExpanded = state
+    if state then
+        ThemeToggleBtn.Text = "▲  Đóng danh sách giao diện" ThemeGridContainer.Visible = true ThemeGridContainer.Size = UDim2.new(1,0,0,0)
+        tween(ThemeGridContainer,0.3,{Size = UDim2.new(1,0,0,210)}, Enum.EasingStyle.Quart)
+    else
+        ThemeToggleBtn.Text = "▼  Mở danh sách giao diện"
+        local tw = tween(ThemeGridContainer,0.3,{Size = UDim2.new(1,0,0,0)}, Enum.EasingStyle.Quart)
+        tw.Completed:Connect(function() if not themeExpanded then ThemeGridContainer.Visible = false end end)
+    end
+end
+ThemeToggleBtn.MouseButton1Click:Connect(function() SetThemeExpanded(not themeExpanded) end)
+
+local ThemeButtons = {}
+local function CreateThemeButton(themeKey, order)
+    local t = Themes[themeKey]
+    local btn = Instance.new("TextButton") btn.Size = UDim2.new(0,175,0,96) btn.BackgroundColor3 = t.background
+    btn.Text = "" btn.BorderSizePixel = 0 btn.AutoButtonColor = false btn.LayoutOrder = order btn.ZIndex = 6 btn.Parent = Grid
+    addCorner(btn,10)
+    local stroke = addStroke(btn, t.elementStroke, 1.5, 0.4)
+    local preview = Instance.new("Frame") preview.Size = UDim2.new(1,-16,0,50) preview.Position = UDim2.new(0,8,0,8)
+    preview.BackgroundColor3 = t.backgroundGrad preview.BackgroundTransparency = t.backgroundTransparency
+    preview.BorderSizePixel = 0 preview.ZIndex = 7 preview.Parent = btn
+    addCorner(preview,6) addGradient(preview, seq({0,t.backgroundGrad},{1,t.topbar}), 135) addStroke(preview, t.elementStroke, 1, 0.5)
+    for i, color in ipairs({t.accent, t.topbar, t.text}) do
+        local dot = Instance.new("Frame") dot.Size = UDim2.new(0,8,0,8) dot.Position = UDim2.new(0,8+(i-1)*12,0,8)
+        dot.BackgroundColor3 = color dot.BorderSizePixel = 0 dot.ZIndex = 8 dot.Parent = preview
+        addCorner(dot,999)
+    end
+    local stripe = Instance.new("Frame") stripe.Size = UDim2.new(1,-16,0,3) stripe.Position = UDim2.new(0,8,1,-11)
+    stripe.BackgroundColor3 = t.accent stripe.BorderSizePixel = 0 stripe.ZIndex = 8 stripe.Parent = preview
+    addCorner(stripe,2)
+    local nameLbl = Instance.new("TextLabel") nameLbl.Size = UDim2.new(1,-16,0,22) nameLbl.Position = UDim2.new(0,8,1,-28)
+    nameLbl.BackgroundTransparency = 1 nameLbl.Text = t.name nameLbl.TextColor3 = t.text nameLbl.Font = Enum.Font.GothamBold
+    nameLbl.TextSize = 11 nameLbl.TextXAlignment = Enum.TextXAlignment.Left nameLbl.ZIndex = 8 nameLbl.Parent = btn
+    local check = Instance.new("TextLabel") check.Size = UDim2.new(0,20,0,20) check.Position = UDim2.new(1,-26,0,12)
+    check.BackgroundColor3 = t.accent check.Text = "✓" check.TextColor3 = t.tabSelectedText check.Font = Enum.Font.GothamBold
+    check.TextSize = 12 check.BorderSizePixel = 0 check.Visible = false check.ZIndex = 9 check.Parent = btn
+    addCorner(check,999)
+    local data = {key = themeKey, btn = btn, stroke = stroke, check = check, active = false}
+    table.insert(ThemeButtons, data)
+    btn.MouseEnter:Connect(function() if not data.active then tween(stroke,0.2,{Transparency = 0, Color = Themes[currentTheme].accent}) tween(btn,0.2,{Size = UDim2.new(0,178,0,99)}, Enum.EasingStyle.Back) end end)
+    btn.MouseLeave:Connect(function() if not data.active then tween(stroke,0.2,{Transparency = 0.4, Color = Themes[currentTheme].elementStroke}) tween(btn,0.2,{Size = UDim2.new(0,175,0,96)}, Enum.EasingStyle.Back) end end)
+    btn.MouseButton1Click:Connect(function() ApplyTheme(themeKey) task.wait(0.15) SetThemeExpanded(false) end)
+    return data
+end
+TH.ThemeButtons = ThemeButtons
+
+function ApplyTheme(themeKey)
+    if not Themes[themeKey] then return end
+    TH.currentTheme = themeKey
+    local t = Themes[themeKey]
+    local MainFrame = TH.MainFrame local MainGrad = TH.MainGrad local MainStroke = TH.MainStroke
+    local Glow = TH.Glow local GlowGrad = TH.GlowGrad
+    local TitleBar = TH.TitleBar local TitleGrad = TH.TitleGrad
+    local TitleCover = TH.TitleCover local TitleAccentGrad = TH.TitleAccentGrad
+    local TitleText = TH.TitleText local TitleTextGrad = TH.TitleTextGrad
+    local Sidebar = TH.Sidebar local SidebarStroke = TH.SidebarStroke
+    local ContentArea = TH.ContentArea local ContentStroke = TH.ContentStroke
+    MainFrame.BackgroundColor3 = t.background MainFrame.BackgroundTransparency = t.backgroundTransparency
+    MainGrad.Color = seq({0,t.backgroundGrad},{0.5,t.background},{1,t.backgroundGrad}) MainStroke.Color = t.accent
+    Glow.BackgroundColor3 = t.glow GlowGrad.Color = seq({0,t.glow},{0.5,t.glowAlt},{1,t.glow})
+    TitleBar.BackgroundColor3 = t.topbar TitleBar.BackgroundTransparency = t.topbarTransparency
+    TitleGrad.Color = seq({0,t.topbar},{0.5,t.topbarAccent},{1,t.topbar})
+    TitleCover.BackgroundColor3 = t.topbar TitleCover.BackgroundTransparency = t.topbarTransparency
+    TitleAccentGrad.Color = seq({0,t.background},{0.3,t.accent},{0.5,t.accentLight},{0.7,t.accent},{1,t.background})
+    TitleText.TextColor3 = t.accent TitleTextGrad.Color = seq({0,t.accentLight},{0.5,t.accent},{1,t.accentLight})
+    Sidebar.BackgroundColor3 = t.tabBackground Sidebar.BackgroundTransparency = 0.35
+    Sidebar.ScrollBarImageColor3 = t.accent SidebarStroke.Color = t.elementStroke
+    ContentArea.BackgroundColor3 = t.background ContentArea.BackgroundTransparency = 0.2
+    ContentStroke.Color = t.elementStroke
+    for k, d in pairs(MenuButtons) do
+        if d.active then
+            d.btn.BackgroundColor3 = t.accent d.btn.TextColor3 = t.tabSelectedText d.stroke.Color = t.accentLight d.stroke.Transparency = 0 d.indicator.BackgroundColor3 = t.accent
+        else
+            d.btn.BackgroundColor3 = t.tabBackground d.btn.TextColor3 = t.text d.stroke.Color = t.elementStroke d.stroke.Transparency = 0.55 d.indicator.BackgroundColor3 = t.accent
+        end
+    end
+    for _, p in pairs(Pages) do p.ScrollBarImageColor3 = t.accent end
+    TH.StatusHeader.TextColor3 = t.accent TH.GameHeader.TextColor3 = t.accent MovementHeader.TextColor3 = t.accent
+    HitboxHeader.TextColor3 = t.accent ThemeHeader.TextColor3 = t.accent EspHeader.TextColor3 = t.accent
+    ThemeToggleBtn.BackgroundColor3 = t.elementBackground ThemeToggleBtn.TextColor3 = t.text ThemeToggleStroke.Color = t.elementStroke
+    TH.ProfileRow.BackgroundColor3 = t.elementBackground TH.ProfileRow.BackgroundTransparency = t.elementTransparency TH.ProfileStroke.Color = t.elementStroke
+    TH.DisplayNameLabel.TextColor3 = t.accent TH.UsernameLabel.TextColor3 = t.subText
+    for _, r in ipairs(TH.StatusRows) do
+        r.row.BackgroundColor3 = t.elementBackground r.row.BackgroundTransparency = math.min(1, t.elementTransparency+0.05)
+        r.stroke.Color = t.elementStroke r.label.TextColor3 = t.subText r.value.TextColor3 = t.accent
+    end
+    TH.GameNameLabel.TextColor3 = t.text
+    for _, sl in ipairs(SliderList) do
+        sl.frame.BackgroundColor3 = t.elementBackground sl.frame.BackgroundTransparency = math.min(1, t.elementTransparency+0.05)
+        sl.label.TextColor3 = t.subText sl.track.BackgroundColor3 = t.elementStroke sl.fill.BackgroundColor3 = t.accent
+        sl.handle.BackgroundColor3 = t.accentLight sl.handleStroke.Color = t.accent
+        if sl.warnThreshold and sl.getValue() > sl.warnThreshold then
+            sl.valueLabel.TextColor3 = Color3.fromRGB(255,90,90) sl.stroke.Color = Color3.fromRGB(255,90,90) sl.stroke.Transparency = 0.2
+        else
+            sl.valueLabel.TextColor3 = t.accent sl.stroke.Color = t.elementStroke sl.stroke.Transparency = 0.55
+        end
+    end
+    for _, d in ipairs(ThemeButtons) do
+        if d.key == themeKey then
+            d.active = true d.check.Visible = true d.check.BackgroundColor3 = t.accent d.check.TextColor3 = t.tabSelectedText
+            tween(d.stroke,0.25,{Color = t.accent, Transparency = 0, Thickness = 2.5})
+        else
+            d.active = false d.check.Visible = false tween(d.stroke,0.25,{Color = Themes[d.key].elementStroke, Transparency = 0.4, Thickness = 1.5})
+        end
+    end
+    TH.HotkeyHint.TextColor3 = t.subText
+    if TH.TargetSelectBtn then TH.TargetSelectBtn.BackgroundColor3 = t.elementBackground end
+    if TH.TargetListFrame then TH.TargetListFrame.BackgroundColor3 = t.background end
+    if TH.TargetScroll then TH.TargetScroll.ScrollBarImageColor3 = t.accent end
+    if TH.AntiStompRow then TH.AntiStompRow.BackgroundColor3 = t.elementBackground end
+    if TH.AntiStompStatus then TH.AntiStompStatus.TextColor3 = t.subText end
+    if ExpandHitboxRow then ExpandHitboxRow.BackgroundColor3 = t.elementBackground end
+    if ExpandHitboxLbl then ExpandHitboxLbl.TextColor3 = t.text end
+    if ExpandHitboxStatus then ExpandHitboxStatus.TextColor3 = t.subText end
+    if MovementDesc then MovementDesc.TextColor3 = t.subText end
+    if TH.FightHint then TH.FightHint.TextColor3 = t.subText end
+    if TH.HintLbl then TH.HintLbl.TextColor3 = t.subText end
+    local CircleBtn = TH.CircleBtn local CircleBtnGrad = TH.CircleBtnGrad local CircleStroke = TH.CircleStroke
+    if CircleBtn then
+        CircleBtn.BackgroundColor3 = t.topbar CircleBtn.TextColor3 = t.accent CircleBtnGrad.Color = seq({0,t.topbarAccent},{1,t.topbar}) CircleStroke.Color = t.accent
+    end
+    local existingBlur = Lighting:FindFirstChild("TeungHeuiBlur")
+    if t.blur then
+        if not existingBlur then local blur = Instance.new("BlurEffect") blur.Name = "TeungHeuiBlur" blur.Size = 14 blur.Parent = Lighting end
+    else
+        if existingBlur then existingBlur:Destroy() end
+    end
+end
+TH.ApplyTheme = ApplyTheme
+for i, key in ipairs(TH.ThemeOrder) do CreateThemeButton(key, i) end
+
+local function makeDraggable(handle, frame, shadows)
+    local dragging = false local dragTouchId = nil local dragStart = nil local startPos = nil
+    local function updateDrag(pos)
+        if not dragStart or not startPos then return end
+        local delta = pos - dragStart
+        local newPos = UDim2.new(startPos.X.Scale, startPos.X.Offset+delta.X, startPos.Y.Scale, startPos.Y.Offset+delta.Y)
+        frame.Position = newPos
+        for _, s in ipairs(shadows or {}) do s.obj.Position = newPos + s.offset end
+    end
+    handle.InputBegan:Connect(function(input)
+        if dragging then return end
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true dragTouchId = nil dragStart = input.Position startPos = frame.Position
+        elseif input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true dragTouchId = input dragStart = input.Position startPos = frame.Position
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if not dragging then return end
+        if dragTouchId == nil and input.UserInputType == Enum.UserInputType.MouseMovement then updateDrag(input.Position)
+        elseif dragTouchId ~= nil and input == dragTouchId then updateDrag(input.Position) end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if not dragging then return end
+        if (dragTouchId == nil and input.UserInputType == Enum.UserInputType.MouseButton1) or (dragTouchId ~= nil and input == dragTouchId) then
+            dragging = false dragTouchId = nil dragStart = nil startPos = nil
+        end
+    end)
+end
+makeDraggable(TH.TitleBar, TH.MainFrame, {{obj = TH.Shadow, offset = UDim2.new(0,8,0,12)},{obj = TH.Glow, offset = UDim2.new(0,-15,0,-15)}})
+
+local CircleGlow = Instance.new("Frame") CircleGlow.Size = UDim2.new(0,64,0,64) CircleGlow.AnchorPoint = Vector2.new(0.5,0)
+CircleGlow.Position = UDim2.new(0.5,0,0,6) CircleGlow.BackgroundColor3 = Color3.fromRGB(212,175,55) CircleGlow.BackgroundTransparency = 0.75
+CircleGlow.BorderSizePixel = 0 CircleGlow.Visible = false CircleGlow.ZIndex = 0 CircleGlow.Parent = CircleGui
+addCorner(CircleGlow,999)
+local CircleBtn = Instance.new("TextButton") CircleBtn.Size = UDim2.new(0,44,0,44) CircleBtn.AnchorPoint = Vector2.new(0.5,0)
+CircleBtn.Position = UDim2.new(0.5,0,0,16) CircleBtn.BackgroundColor3 = Color3.fromRGB(16,16,20) CircleBtn.Text = "TH"
+CircleBtn.TextColor3 = Color3.fromRGB(212,175,55) CircleBtn.Font = Enum.Font.GothamBold CircleBtn.TextSize = 13
+CircleBtn.BorderSizePixel = 0 CircleBtn.AutoButtonColor = false CircleBtn.Visible = false CircleBtn.ZIndex = 2 CircleBtn.Parent = CircleGui
+addCorner(CircleBtn,999)
+local CircleStroke = addStroke(CircleBtn, Color3.fromRGB(212,175,55), 1.5, 0.15)
+local CircleBtnGrad = addGradient(CircleBtn, seq({0,Color3.fromRGB(30,26,20)},{1,Color3.fromRGB(16,16,20)}), 135)
+TH.CircleGlow = CircleGlow TH.CircleBtn = CircleBtn TH.CircleStroke = CircleStroke TH.CircleBtnGrad = CircleBtnGrad
+task.spawn(function()
+    while CircleGui.Parent do
+        task.wait(2.5)
+        if CircleBtn.Visible then
+            tween(CircleGlow,0.7,{BackgroundTransparency = 0.55})
+            tween(CircleGlow,0.7,{Size = UDim2.new(0,72,0,72), Position = UDim2.new(0.5,0,0,2)})
+            task.wait(0.7)
+            tween(CircleGlow,0.7,{BackgroundTransparency = 0.75})
+            tween(CircleGlow,0.7,{Size = UDim2.new(0,64,0,64), Position = UDim2.new(0.5,0,0,6)})
+        end
+    end
+end)
+CircleBtn.MouseEnter:Connect(function() tween(CircleBtn,0.25,{Size = UDim2.new(0,48,0,48)}, Enum.EasingStyle.Back) tween(CircleStroke,0.25,{Transparency = 0}) end)
+CircleBtn.MouseLeave:Connect(function() tween(CircleBtn,0.25,{Size = UDim2.new(0,44,0,44)}, Enum.EasingStyle.Back) tween(CircleStroke,0.25,{Transparency = 0.15}) end)
+
+local MainFrame = TH.MainFrame local Shadow = TH.Shadow local Glow = TH.Glow
+local mainScale = TH.mainScale local shadowScale = TH.shadowScale local glowScale = TH.glowScale
+local StartPos = TH.StartPos local OpenSize = TH.OpenSize
+local CIRCLE_CENTER_Y = 38
+local TARGET_MAIN = UDim2.new(0.5, -OpenSize.X.Offset/2, 0, CIRCLE_CENTER_Y - OpenSize.Y.Offset/2)
+local TARGET_SHADOW = TARGET_MAIN
+local TARGET_GLOW = UDim2.new(0.5, -(OpenSize.X.Offset+30)/2, 0, CIRCLE_CENTER_Y - (OpenSize.Y.Offset+30)/2)
+local savedMainPos = StartPos
+local savedShadowPos = StartPos + UDim2.new(0,8,0,12)
+local savedGlowPos = StartPos - UDim2.new(0,15,0,15)
+local mainOpen = true
+local function HideMain()
+    if not mainOpen then return end
+    mainOpen = false
+    savedMainPos = MainFrame.Position savedShadowPos = Shadow.Position savedGlowPos = Glow.Position
+    local t = 0.55 local style = Enum.EasingStyle.Back local dir = Enum.EasingDirection.In
+    tween(MainFrame,t,{Position = TARGET_MAIN}, style, dir)
+    tween(Shadow,t,{Position = TARGET_SHADOW}, style, dir)
+    tween(Glow,t,{Position = TARGET_GLOW}, style, dir)
+    tween(mainScale,t,{Scale = 0}, style, dir) tween(shadowScale,t,{Scale = 0}, style, dir) tween(glowScale,t,{Scale = 0}, style, dir)
+    task.delay(t+0.05, function()
+        if mainOpen then return end
+        MainFrame.Visible = false Shadow.Visible = false Glow.Visible = false
+        CircleBtn.Visible = true CircleGlow.Visible = true
+        CircleBtn.Size = UDim2.new(0,0,0,0) CircleGlow.Size = UDim2.new(0,0,0,0) CircleGlow.BackgroundTransparency = 0.75
+        tween(CircleBtn,0.45,{Size = UDim2.new(0,44,0,44)}, Enum.EasingStyle.Back)
+        tween(CircleGlow,0.45,{Size = UDim2.new(0,64,0,64)}, Enum.EasingStyle.Back)
+    end)
+end
+local function ShowMain()
+    if mainOpen then return end
+    mainOpen = true
+    tween(CircleBtn,0.35,{Size = UDim2.new(0,90,0,90), BackgroundTransparency = 1, TextTransparency = 1}, Enum.EasingStyle.Quart)
+    tween(CircleGlow,0.35,{Size = UDim2.new(0,120,0,120), BackgroundTransparency = 1}, Enum.EasingStyle.Quart)
+    task.delay(0.35, function()
+        CircleBtn.Visible = false CircleGlow.Visible = false CircleBtn.Size = UDim2.new(0,44,0,44)
+        CircleBtn.BackgroundTransparency = 0 CircleBtn.TextTransparency = 0 CircleGlow.Size = UDim2.new(0,64,0,64)
+        CircleGlow.BackgroundTransparency = 0.75
+    end)
+    MainFrame.Position = TARGET_MAIN Shadow.Position = TARGET_SHADOW Glow.Position = TARGET_GLOW
+    mainScale.Scale = 0 shadowScale.Scale = 0 glowScale.Scale = 0
+    MainFrame.Visible = true Shadow.Visible = true Glow.Visible = true
+    local t = 0.55 local style = Enum.EasingStyle.Back
+    tween(MainFrame,t,{Position = savedMainPos}, style)
+    tween(Shadow,t,{Position = savedShadowPos}, style)
+    tween(Glow,t,{Position = savedGlowPos}, style)
+    tween(mainScale,t,{Scale = 1}, style) tween(shadowScale,t,{Scale = 1}, style) tween(glowScale,t,{Scale = 1}, style)
+end
+CircleBtn.MouseButton1Click:Connect(function() if not mainOpen then ShowMain() end end)
+TH.MinimizeBtn.MouseButton1Click:Connect(HideMain)
+
+local HotkeyToggle = Enum.KeyCode.RightShift local HotkeyKill = Enum.KeyCode.Delete
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == HotkeyToggle then
+        if mainOpen then HideMain() else ShowMain() end
+    elseif input.KeyCode == HotkeyKill then
+        mainOpen = false TH.antiTeleportActive = false TH.antiStompEnabled = false TH.nailsRunning = false
+        if TH.TargetBackdrop then TH.TargetBackdrop.Visible = false end
+        if TH.TargetListFrame then TH.TargetListFrame.Visible = false end
+        if TH.expandConn then TH.expandConn:Disconnect() TH.expandConn = nil end
+        for _, ref in pairs(TH.aimGuiRefs) do if ref and ref.gui and ref.gui.Parent then ref.gui:Destroy() end end
+        pcall(TH.clearTargetVisuals) pcall(TH.clearCashEsp) pcall(TH.setHitboxEnabled,false)
+        if TH.antiStompPart and TH.antiStompPart.Parent then TH.antiStompPart:Destroy() end
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if TH.EspContainers[plr] then
+                for _, obj in pairs(TH.EspContainers[plr]) do if obj and obj.Parent then obj:Destroy() end end
+                TH.EspContainers[plr] = nil
+            end
+        end
+        TH.MainGui:Destroy() TH.CircleGui:Destroy()
+        local bl = Lighting:FindFirstChild("TeungHeuiBlur") if bl then bl:Destroy() end
+    end
+end)
+
+TH.SetActivePage("Home")
