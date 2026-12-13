@@ -430,3 +430,106 @@ NailsBtn.MouseButton1Click:Connect(function()
         NailsStatus.Text = "OFF" NailsStatus.TextColor3 = tFight.subText tween(NailsRow,0.2,{BackgroundTransparency = 0.3})
     end
 end)
+
+-- ============================================================
+-- PHẦN QUAN TRỌNG: Drag + Minimize/Close + ShowMain/HideMain
+-- Được đặt Ở ĐÂY (sau khi tất cả GUI đã tạo xong)
+-- ============================================================
+
+local function makeDraggable(handle, frame, shadows)
+    local dragging = false local dragTouchId = nil local dragStart = nil local startPos = nil
+    local function updateDrag(pos)
+        if not dragStart or not startPos then return end
+        local delta = pos - dragStart
+        local newPos = UDim2.new(startPos.X.Scale, startPos.X.Offset+delta.X, startPos.Y.Scale, startPos.Y.Offset+delta.Y)
+        frame.Position = newPos
+        for _, s in ipairs(shadows or {}) do s.obj.Position = newPos + s.offset end
+    end
+    handle.InputBegan:Connect(function(input)
+        if dragging then return end
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true dragTouchId = nil dragStart = input.Position startPos = frame.Position
+        elseif input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true dragTouchId = input dragStart = input.Position startPos = frame.Position
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if not dragging then return end
+        if dragTouchId == nil and input.UserInputType == Enum.UserInputType.MouseMovement then updateDrag(input.Position)
+        elseif dragTouchId ~= nil and input == dragTouchId then updateDrag(input.Position) end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if not dragging then return end
+        if (dragTouchId == nil and input.UserInputType == Enum.UserInputType.MouseButton1) or (dragTouchId ~= nil and input == dragTouchId) then
+            dragging = false dragTouchId = nil dragStart = nil startPos = nil
+        end
+    end)
+end
+makeDraggable(TitleBar, MainFrame, {{obj = Shadow, offset = UDim2.new(0,8,0,12)},{obj = Glow, offset = UDim2.new(0,-15,0,-15)}})
+
+local CIRCLE_CENTER_Y = 38
+local TARGET_MAIN = UDim2.new(0.5, -OpenSize.X.Offset/2, 0, CIRCLE_CENTER_Y - OpenSize.Y.Offset/2)
+local TARGET_SHADOW = TARGET_MAIN
+local TARGET_GLOW = UDim2.new(0.5, -(OpenSize.X.Offset+30)/2, 0, CIRCLE_CENTER_Y - (OpenSize.Y.Offset+30)/2)
+local savedMainPos = StartPos
+local savedShadowPos = StartPos + UDim2.new(0,8,0,12)
+local savedGlowPos = StartPos - UDim2.new(0,15,0,15)
+TH.mainOpen = true
+
+local function HideMain()
+    if not TH.mainOpen then return end
+    TH.mainOpen = false
+    savedMainPos = MainFrame.Position savedShadowPos = Shadow.Position savedGlowPos = Glow.Position
+    local t = 0.55 local style = Enum.EasingStyle.Back local dir = Enum.EasingDirection.In
+    tween(MainFrame,t,{Position = TARGET_MAIN}, style, dir)
+    tween(Shadow,t,{Position = TARGET_SHADOW}, style, dir)
+    tween(Glow,t,{Position = TARGET_GLOW}, style, dir)
+    tween(mainScale,t,{Scale = 0}, style, dir) tween(shadowScale,t,{Scale = 0}, style, dir) tween(glowScale,t,{Scale = 0}, style, dir)
+    task.delay(t+0.05, function()
+        if TH.mainOpen then return end
+        MainFrame.Visible = false Shadow.Visible = false Glow.Visible = false
+        if TH.CircleBtn then TH.CircleBtn.Visible = true end
+        if TH.CircleGlow then TH.CircleGlow.Visible = true end
+        if TH.CircleBtn then TH.CircleBtn.Size = UDim2.new(0,0,0,0) end
+        if TH.CircleGlow then TH.CircleGlow.Size = UDim2.new(0,0,0,0) TH.CircleGlow.BackgroundTransparency = 0.75 end
+        if TH.CircleBtn then tween(TH.CircleBtn,0.45,{Size = UDim2.new(0,44,0,44)}, Enum.EasingStyle.Back) end
+        if TH.CircleGlow then tween(TH.CircleGlow,0.45,{Size = UDim2.new(0,64,0,64)}, Enum.EasingStyle.Back) end
+    end)
+end
+TH.HideMain = HideMain
+
+local function ShowMain()
+    if TH.mainOpen then return end
+    TH.mainOpen = true
+    if TH.CircleBtn then
+        tween(TH.CircleBtn,0.35,{Size = UDim2.new(0,90,0,90), BackgroundTransparency = 1, TextTransparency = 1}, Enum.EasingStyle.Quart)
+    end
+    if TH.CircleGlow then
+        tween(TH.CircleGlow,0.35,{Size = UDim2.new(0,120,0,120), BackgroundTransparency = 1}, Enum.EasingStyle.Quart)
+    end
+    task.delay(0.35, function()
+        if TH.CircleBtn then TH.CircleBtn.Visible = false TH.CircleBtn.Size = UDim2.new(0,44,0,44) TH.CircleBtn.BackgroundTransparency = 0 TH.CircleBtn.TextTransparency = 0 end
+        if TH.CircleGlow then TH.CircleGlow.Visible = false TH.CircleGlow.Size = UDim2.new(0,64,0,64) TH.CircleGlow.BackgroundTransparency = 0.75 end
+    end)
+    MainFrame.Position = TARGET_MAIN Shadow.Position = TARGET_SHADOW Glow.Position = TARGET_GLOW
+    mainScale.Scale = 0 shadowScale.Scale = 0 glowScale.Scale = 0
+    MainFrame.Visible = true Shadow.Visible = true Glow.Visible = true
+    local t = 0.55 local style = Enum.EasingStyle.Back
+    tween(MainFrame,t,{Position = savedMainPos}, style)
+    tween(Shadow,t,{Position = savedShadowPos}, style)
+    tween(Glow,t,{Position = savedGlowPos}, style)
+    tween(mainScale,t,{Scale = 1}, style) tween(shadowScale,t,{Scale = 1}, style) tween(glowScale,t,{Scale = 1}, style)
+end
+TH.ShowMain = ShowMain
+
+TH.MinimizeBtn.MouseButton1Click:Connect(HideMain)
+TH.CloseBtn.MouseButton1Click:Connect(HideMain)
+
+TH.HotkeyToggle = Enum.KeyCode.RightShift
+TH.HotkeyKill = Enum.KeyCode.Delete
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == TH.HotkeyToggle then
+        if TH.mainOpen then TH.HideMain() else TH.ShowMain() end
+    end
+end)
