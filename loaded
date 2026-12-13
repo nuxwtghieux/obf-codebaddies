@@ -1,378 +1,375 @@
 local TH = _G.TH
-if not TH then error("Utils chưa load") end
-local Players = TH.Players
-local PlayerGui = TH.PlayerGui
-local Player = TH.Player
-local UserInputService = TH.UserInputService
-local TweenService = TH.TweenService
-local RunService = TH.RunService
-local currentTheme = TH.currentTheme
-local tween = TH.tween
-local addCorner = TH.addCorner
-local addStroke = TH.addStroke
-local addGradient = TH.addGradient
-local seq = TH.seq
-local Themes = TH.Themes
-local DraggingInputs = TH.DraggingInputs
-local Pages = TH.Pages
-local MenuButtons = TH.MenuButtons
-local SliderList = TH.SliderList
-local Version = TH.Version
+if not TH then error("Utils chua load") end
+local Plr = TH.Player
+local Gui = TH.PlayerGui
+local UIS = TH.UserInputService
+local TwS = TH.TweenService
+local Twn = TH.tween
+local Crn = TH.addCorner
+local Str = TH.addStroke
+local Grd = TH.addGradient
+local Seq = TH.seq
+local Thm = TH.Themes
+local Drg = TH.DraggingInputs
+local Pgs = TH.Pages
+local Mnu = TH.MenuButtons
+local Sld = TH.SliderList
+local Ver = TH.Version
 
-local MainGui = Instance.new("ScreenGui")
-MainGui.Name = "TeungHeuiGui" MainGui.ResetOnSpawn = false MainGui.IgnoreGuiInset = true
-MainGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling MainGui.DisplayOrder = 999 MainGui.Parent = PlayerGui
-local CircleGui = Instance.new("ScreenGui")
-CircleGui.Name = "TeungHeuiCircle" CircleGui.ResetOnSpawn = false CircleGui.IgnoreGuiInset = true
-CircleGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling CircleGui.DisplayOrder = 1000 CircleGui.Parent = PlayerGui
-TH.MainGui = MainGui TH.CircleGui = CircleGui
+local Mg = Instance.new("ScreenGui")
+Mg.Name = "TeungHeuiGui" Mg.ResetOnSpawn = false Mg.IgnoreGuiInset = true
+Mg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling Mg.DisplayOrder = 999 Mg.Parent = Gui
+local Cg = Instance.new("ScreenGui")
+Cg.Name = "TeungHeuiCircle" Cg.ResetOnSpawn = false Cg.IgnoreGuiInset = true
+Cg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling Cg.DisplayOrder = 1000 Cg.Parent = Gui
+TH.MainGui = Mg TH.CircleGui = Cg
 
-local StartPos = UDim2.new(0.5,-280,0.5,-155)
-local OpenSize = UDim2.new(0,560,0,310)
-local Glow = Instance.new("Frame") Glow.Size = OpenSize + UDim2.new(0,30,0,30) Glow.Position = StartPos - UDim2.new(0,15,0,15)
-Glow.BackgroundColor3 = Color3.fromRGB(212,175,55) Glow.BackgroundTransparency = 0.88 Glow.BorderSizePixel = 0 Glow.ZIndex = 0 Glow.Parent = MainGui
-addCorner(Glow,20)
-local GlowGrad = addGradient(Glow, seq({0,Color3.fromRGB(212,175,55)},{0.5,Color3.fromRGB(140,90,200)},{1,Color3.fromRGB(212,175,55)}), 45)
-local Shadow = Instance.new("Frame") Shadow.Size = OpenSize Shadow.Position = StartPos + UDim2.new(0,8,0,12)
-Shadow.BackgroundColor3 = Color3.fromRGB(0,0,0) Shadow.BackgroundTransparency = 0.3 Shadow.BorderSizePixel = 0 Shadow.ZIndex = 1 Shadow.Parent = MainGui
-addCorner(Shadow,16)
-local MainFrame = Instance.new("Frame") MainFrame.Size = OpenSize MainFrame.Position = StartPos
-MainFrame.BackgroundColor3 = Color3.fromRGB(10,10,12) MainFrame.BorderSizePixel = 0 MainFrame.ClipsDescendants = true MainFrame.Active = true MainFrame.ZIndex = 2 MainFrame.Parent = MainGui
-addCorner(MainFrame,14)
-local MainGrad = addGradient(MainFrame, seq({0,Color3.fromRGB(22,20,26)},{0.5,Color3.fromRGB(10,10,12)},{1,Color3.fromRGB(22,20,26)}), 135)
-local MainStroke = addStroke(MainFrame, Color3.fromRGB(212,175,55), 1.2, 0.4)
-local mainScale = Instance.new("UIScale") mainScale.Parent = MainFrame
-local shadowScale = Instance.new("UIScale") shadowScale.Parent = Shadow
-local glowScale = Instance.new("UIScale") glowScale.Parent = Glow
-TH.MainFrame = MainFrame TH.Shadow = Shadow TH.Glow = Glow TH.mainScale = mainScale TH.shadowScale = shadowScale TH.glowScale = glowScale TH.StartPos = StartPos TH.OpenSize = OpenSize TH.MainGrad = MainGrad TH.MainStroke = MainStroke TH.GlowGrad = GlowGrad
+local Pos = UDim2.new(0.5,-280,0.5,-155)
+local Siz = UDim2.new(0,560,0,310)
+local Glw = Instance.new("Frame") Glw.Size = Siz + UDim2.new(0,30,0,30) Glw.Position = Pos - UDim2.new(0,15,0,15)
+Glw.BackgroundColor3 = Color3.fromRGB(212,175,55) Glw.BackgroundTransparency = 0.88 Glw.BorderSizePixel = 0 Glw.ZIndex = 0 Glw.Parent = Mg
+Crn(Glw,20)
+local GGr = Grd(Glw, Seq({0,Color3.fromRGB(212,175,55)},{0.5,Color3.fromRGB(140,90,200)},{1,Color3.fromRGB(212,175,55)}), 45)
+local Shd = Instance.new("Frame") Shd.Size = Siz Shd.Position = Pos + UDim2.new(0,8,0,12)
+Shd.BackgroundColor3 = Color3.fromRGB(0,0,0) Shd.BackgroundTransparency = 0.3 Shd.BorderSizePixel = 0 Shd.ZIndex = 1 Shd.Parent = Mg
+Crn(Shd,16)
+local Mn = Instance.new("Frame") Mn.Size = Siz Mn.Position = Pos
+Mn.BackgroundColor3 = Color3.fromRGB(10,10,12) Mn.BorderSizePixel = 0 Mn.ClipsDescendants = true Mn.Active = true Mn.ZIndex = 2 Mn.Parent = Mg
+Crn(Mn,14)
+local MGd = Grd(Mn, Seq({0,Color3.fromRGB(22,20,26)},{0.5,Color3.fromRGB(10,10,12)},{1,Color3.fromRGB(22,20,26)}), 135)
+local MSt = Str(Mn, Color3.fromRGB(212,175,55), 1.2, 0.4)
+local Sc1 = Instance.new("UIScale") Sc1.Parent = Mn
+local Sc2 = Instance.new("UIScale") Sc2.Parent = Shd
+local Sc3 = Instance.new("UIScale") Sc3.Parent = Glw
+TH.MainFrame = Mn TH.Shadow = Shd TH.Glow = Glw TH.mainScale = Sc1 TH.shadowScale = Sc2 TH.glowScale = Sc3 TH.StartPos = Pos TH.OpenSize = Siz TH.MainGrad = MGd TH.MainStroke = MSt TH.GlowGrad = GGr
 
-local TitleBar = Instance.new("Frame") TitleBar.Name = "TitleBar" TitleBar.Size = UDim2.new(1,0,0,40)
-TitleBar.BackgroundColor3 = Color3.fromRGB(16,16,20) TitleBar.BorderSizePixel = 0 TitleBar.Active = true TitleBar.ZIndex = 3 TitleBar.Parent = MainFrame
-addCorner(TitleBar,14)
-local TitleGrad = addGradient(TitleBar, seq({0,Color3.fromRGB(16,16,20)},{0.5,Color3.fromRGB(30,26,20)},{1,Color3.fromRGB(16,16,20)}), 90)
-local TitleCover = Instance.new("Frame") TitleCover.Size = UDim2.new(1,0,0,12) TitleCover.Position = UDim2.new(0,0,1,-12)
-TitleCover.BackgroundColor3 = Color3.fromRGB(16,16,20) TitleCover.BorderSizePixel = 0 TitleCover.ZIndex = 3 TitleCover.Parent = TitleBar
-local TitleAccent = Instance.new("Frame") TitleAccent.Size = UDim2.new(1,0,0,1) TitleAccent.Position = UDim2.new(0,0,1,-1)
-TitleAccent.BorderSizePixel = 0 TitleAccent.ZIndex = 5 TitleAccent.Parent = TitleBar
-local TitleAccentGrad = addGradient(TitleAccent, seq({0,Color3.fromRGB(10,10,12)},{0.3,Color3.fromRGB(212,175,55)},{0.5,Color3.fromRGB(255,215,120)},{0.7,Color3.fromRGB(212,175,55)},{1,Color3.fromRGB(10,10,12)}))
-local TitleText = Instance.new("TextLabel") TitleText.Size = UDim2.new(1,-110,1,0) TitleText.Position = UDim2.new(0,18,0,0)
-TitleText.BackgroundTransparency = 1 TitleText.Text = "TEUNGHEUI  ◆  "..Version TitleText.TextColor3 = Color3.fromRGB(212,175,55)
-TitleText.Font = Enum.Font.GothamBold TitleText.TextSize = 13 TitleText.TextXAlignment = Enum.TextXAlignment.Left TitleText.ZIndex = 4 TitleText.Parent = TitleBar
-local TitleTextGrad = addGradient(TitleText, seq({0,Color3.fromRGB(255,215,120)},{0.5,Color3.fromRGB(212,175,55)},{1,Color3.fromRGB(255,215,120)}))
-TH.TitleBar = TitleBar TH.TitleGrad = TitleGrad TH.TitleCover = TitleCover TH.TitleAccentGrad = TitleAccentGrad TH.TitleText = TitleText TH.TitleTextGrad = TitleTextGrad
+local Tb = Instance.new("Frame") Tb.Name = "TitleBar" Tb.Size = UDim2.new(1,0,0,40)
+Tb.BackgroundColor3 = Color3.fromRGB(16,16,20) Tb.BorderSizePixel = 0 Tb.Active = true Tb.ZIndex = 3 Tb.Parent = Mn
+Crn(Tb,14)
+local TGd = Grd(Tb, Seq({0,Color3.fromRGB(16,16,20)},{0.5,Color3.fromRGB(30,26,20)},{1,Color3.fromRGB(16,16,20)}), 90)
+local Tc = Instance.new("Frame") Tc.Size = UDim2.new(1,0,0,12) Tc.Position = UDim2.new(0,0,1,-12)
+Tc.BackgroundColor3 = Color3.fromRGB(16,16,20) Tc.BorderSizePixel = 0 Tc.ZIndex = 3 Tc.Parent = Tb
+local Ta = Instance.new("Frame") Ta.Size = UDim2.new(1,0,0,1) Ta.Position = UDim2.new(0,0,1,-1)
+Ta.BorderSizePixel = 0 Ta.ZIndex = 5 Ta.Parent = Tb
+local AGd = Grd(Ta, Seq({0,Color3.fromRGB(10,10,12)},{0.3,Color3.fromRGB(212,175,55)},{0.5,Color3.fromRGB(255,215,120)},{0.7,Color3.fromRGB(212,175,55)},{1,Color3.fromRGB(10,10,12)}))
+local Tt = Instance.new("TextLabel") Tt.Size = UDim2.new(1,-110,1,0) Tt.Position = UDim2.new(0,18,0,0)
+Tt.BackgroundTransparency = 1 Tt.Text = "TEUNGHEUI  ◆  "..Ver Tt.TextColor3 = Color3.fromRGB(212,175,55)
+Tt.Font = Enum.Font.GothamBold Tt.TextSize = 13 Tt.TextXAlignment = Enum.TextXAlignment.Left Tt.ZIndex = 4 Tt.Parent = Tb
+local TG2 = Grd(Tt, Seq({0,Color3.fromRGB(255,215,120)},{0.5,Color3.fromRGB(212,175,55)},{1,Color3.fromRGB(255,215,120)}))
+TH.TitleBar = Tb TH.TitleGrad = TGd TH.TitleCover = Tc TH.TitleAccentGrad = AGd TH.TitleText = Tt TH.TitleTextGrad = TG2
 
-local function CreateCircleButton(parent, name, pos, hoverColor)
-    local btn = Instance.new("TextButton") btn.Name = name btn.Size = UDim2.new(0,15,0,15) btn.Position = pos
-    btn.BackgroundColor3 = Color3.fromRGB(16,16,20) btn.Text = "" btn.BorderSizePixel = 0 btn.AutoButtonColor = false btn.ZIndex = 4 btn.Parent = parent
-    addCorner(btn,999)
-    local s = addStroke(btn, Color3.fromRGB(55,55,63), 1, 0.4)
-    btn.MouseEnter:Connect(function() tween(btn,0.25,{BackgroundColor3 = hoverColor}) tween(s,0.25,{Transparency = 0, Color = hoverColor}) end)
-    btn.MouseLeave:Connect(function() tween(btn,0.25,{BackgroundColor3 = Color3.fromRGB(16,16,20)}) tween(s,0.25,{Transparency = 0.4, Color = Color3.fromRGB(55,55,63)}) end)
-    return btn
+local function CBt(pr, nm, ps, hv)
+    local b = Instance.new("TextButton") b.Name = nm b.Size = UDim2.new(0,15,0,15) b.Position = ps
+    b.BackgroundColor3 = Color3.fromRGB(16,16,20) b.Text = "" b.BorderSizePixel = 0 b.AutoButtonColor = false b.ZIndex = 4 b.Parent = pr
+    Crn(b,999)
+    local s = Str(b, Color3.fromRGB(55,55,63), 1, 0.4)
+    b.MouseEnter:Connect(function() Twn(b,0.25,{BackgroundColor3 = hv}) Twn(s,0.25,{Transparency = 0, Color = hv}) end)
+    b.MouseLeave:Connect(function() Twn(b,0.25,{BackgroundColor3 = Color3.fromRGB(16,16,20)}) Twn(s,0.25,{Transparency = 0.4, Color = Color3.fromRGB(55,55,63)}) end)
+    return b
 end
-local MinimizeBtn = CreateCircleButton(TitleBar,"MinimizeBtn",UDim2.new(1,-48,0.5,-7),Color3.fromRGB(240,190,60))
-local CloseBtn = CreateCircleButton(TitleBar,"CloseBtn",UDim2.new(1,-26,0.5,-7),Color3.fromRGB(220,70,70))
-TH.MinimizeBtn = MinimizeBtn TH.CloseBtn = CloseBtn
+local Mb = CBt(Tb,"MinimizeBtn",UDim2.new(1,-48,0.5,-7),Color3.fromRGB(240,190,60))
+local Cb = CBt(Tb,"CloseBtn",UDim2.new(1,-26,0.5,-7),Color3.fromRGB(220,70,70))
+TH.MinimizeBtn = Mb TH.CloseBtn = Cb
 
-local Sidebar = Instance.new("ScrollingFrame") Sidebar.Name = "Sidebar" Sidebar.Size = UDim2.new(0,130,1,-50) Sidebar.Position = UDim2.new(0,8,0,44)
-Sidebar.BackgroundColor3 = Color3.fromRGB(22,22,27) Sidebar.BackgroundTransparency = 0.35 Sidebar.BorderSizePixel = 0
-Sidebar.CanvasSize = UDim2.new(0,0,0,0) Sidebar.ScrollBarThickness = 2 Sidebar.ScrollBarImageColor3 = Color3.fromRGB(212,175,55)
-Sidebar.ScrollBarImageTransparency = 0.2 Sidebar.ZIndex = 3 Sidebar.Parent = MainFrame
-addCorner(Sidebar,10)
-local SidebarStroke = addStroke(Sidebar, Color3.fromRGB(55,55,63), 1, 0.55)
-local SidebarLayout = Instance.new("UIListLayout") SidebarLayout.Padding = UDim.new(0,4) SidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder SidebarLayout.Parent = Sidebar
-local SidebarPad = Instance.new("UIPadding") SidebarPad.PaddingTop = UDim.new(0,8) SidebarPad.PaddingLeft = UDim.new(0,6) SidebarPad.PaddingRight = UDim.new(0,6) SidebarPad.PaddingBottom = UDim.new(0,8) SidebarPad.Parent = Sidebar
-SidebarLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() Sidebar.CanvasSize = UDim2.new(0,0,0,SidebarLayout.AbsoluteContentSize.Y+16) end)
-TH.Sidebar = Sidebar TH.SidebarStroke = SidebarStroke
+local Sb = Instance.new("ScrollingFrame") Sb.Name = "Sidebar" Sb.Size = UDim2.new(0,130,1,-50) Sb.Position = UDim2.new(0,8,0,44)
+Sb.BackgroundColor3 = Color3.fromRGB(22,22,27) Sb.BackgroundTransparency = 0.35 Sb.BorderSizePixel = 0
+Sb.CanvasSize = UDim2.new(0,0,0,0) Sb.ScrollBarThickness = 2 Sb.ScrollBarImageColor3 = Color3.fromRGB(212,175,55)
+Sb.ScrollBarImageTransparency = 0.2 Sb.ZIndex = 3 Sb.Parent = Mn
+Crn(Sb,10)
+local SSt = Str(Sb, Color3.fromRGB(55,55,63), 1, 0.55)
+local Sl = Instance.new("UIListLayout") Sl.Padding = UDim.new(0,4) Sl.SortOrder = Enum.SortOrder.LayoutOrder Sl.Parent = Sb
+local Sp = Instance.new("UIPadding") Sp.PaddingTop = UDim.new(0,8) Sp.PaddingLeft = UDim.new(0,6) Sp.PaddingRight = UDim.new(0,6) Sp.PaddingBottom = UDim.new(0,8) Sp.Parent = Sb
+Sl:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() Sb.CanvasSize = UDim2.new(0,0,0,Sl.AbsoluteContentSize.Y+16) end)
+TH.Sidebar = Sb TH.SidebarStroke = SSt
 
-local function SetActivePage(key)
-    for k, d in pairs(MenuButtons) do
-        local t = Themes[currentTheme]
-        if k == key then
+local function Spg(k)
+    for i, d in pairs(Mnu) do
+        local t = Thm[currentTheme]
+        if i == k then
             d.active = true
-            tween(d.btn,0.25,{BackgroundColor3 = t.accent, TextColor3 = t.tabSelectedText})
-            tween(d.stroke,0.25,{Color = t.accentLight, Transparency = 0})
-            tween(d.indicator,0.25,{Size = UDim2.new(0,2,0,16)})
+            Twn(d.btn,0.25,{BackgroundColor3 = t.accent, TextColor3 = t.tabSelectedText})
+            Twn(d.stroke,0.25,{Color = t.accentLight, Transparency = 0})
+            Twn(d.indicator,0.25,{Size = UDim2.new(0,2,0,16)})
         else
             d.active = false
-            tween(d.btn,0.25,{BackgroundColor3 = t.tabBackground, TextColor3 = t.text})
-            tween(d.stroke,0.25,{Color = t.elementStroke, Transparency = 0.55})
-            tween(d.indicator,0.25,{Size = UDim2.new(0,2,0,0)})
+            Twn(d.btn,0.25,{BackgroundColor3 = t.tabBackground, TextColor3 = t.text})
+            Twn(d.stroke,0.25,{Color = t.elementStroke, Transparency = 0.55})
+            Twn(d.indicator,0.25,{Size = UDim2.new(0,2,0,0)})
         end
     end
-    for name, page in pairs(Pages) do page.Visible = (name == key) end
+    for nm, pg in pairs(Pgs) do pg.Visible = (nm == k) end
 end
-TH.SetActivePage = SetActivePage
+TH.SetActivePage = Spg
 
-local function CreateMenuButton(text, pageKey)
-    local btn = Instance.new("TextButton") btn.Size = UDim2.new(1,0,0,26) btn.BackgroundColor3 = Themes[currentTheme].tabBackground
-    btn.Text = text btn.TextColor3 = Themes[currentTheme].text btn.Font = Enum.Font.GothamMedium btn.TextSize = 11
-    btn.TextXAlignment = Enum.TextXAlignment.Left btn.BorderSizePixel = 0 btn.AutoButtonColor = false btn.ZIndex = 4 btn.Parent = Sidebar
-    addCorner(btn,7)
-    local stroke = addStroke(btn, Themes[currentTheme].elementStroke, 1, 0.55)
-    local pad = Instance.new("UIPadding") pad.PaddingLeft = UDim.new(0,12) pad.Parent = btn
-    local indicator = Instance.new("Frame") indicator.Size = UDim2.new(0,2,0,0) indicator.Position = UDim2.new(0,0,0.5,0)
-    indicator.AnchorPoint = Vector2.new(0,0.5) indicator.BackgroundColor3 = Themes[currentTheme].accent
-    indicator.BorderSizePixel = 0 indicator.ZIndex = 6 indicator.Parent = btn
-    addCorner(indicator,2)
-    btn.MouseEnter:Connect(function() if MenuButtons[pageKey] and MenuButtons[pageKey].active then return end tween(btn,0.25,{BackgroundColor3 = Themes[currentTheme].elementBackground}) end)
-    btn.MouseLeave:Connect(function() if MenuButtons[pageKey] and MenuButtons[pageKey].active then return end tween(btn,0.25,{BackgroundColor3 = Themes[currentTheme].tabBackground}) end)
-    btn.MouseButton1Click:Connect(function() SetActivePage(pageKey) end)
-    MenuButtons[pageKey] = {btn = btn, stroke = stroke, indicator = indicator, active = false}
-    return btn
+local function CMb(txt, key)
+    local b = Instance.new("TextButton") b.Size = UDim2.new(1,0,0,26) b.BackgroundColor3 = Thm[currentTheme].tabBackground
+    b.Text = txt b.TextColor3 = Thm[currentTheme].text b.Font = Enum.Font.GothamMedium b.TextSize = 11
+    b.TextXAlignment = Enum.TextXAlignment.Left b.BorderSizePixel = 0 b.AutoButtonColor = false b.ZIndex = 4 b.Parent = Sb
+    Crn(b,7)
+    local s = Str(b, Thm[currentTheme].elementStroke, 1, 0.55)
+    local p = Instance.new("UIPadding") p.PaddingLeft = UDim.new(0,12) p.Parent = b
+    local id = Instance.new("Frame") id.Size = UDim2.new(0,2,0,0) id.Position = UDim2.new(0,0,0.5,0)
+    id.AnchorPoint = Vector2.new(0,0.5) id.BackgroundColor3 = Thm[currentTheme].accent
+    id.BorderSizePixel = 0 id.ZIndex = 6 id.Parent = b
+    Crn(id,2)
+    b.MouseEnter:Connect(function() if Mnu[key] and Mnu[key].active then return end Twn(b,0.25,{BackgroundColor3 = Thm[currentTheme].elementBackground}) end)
+    b.MouseLeave:Connect(function() if Mnu[key] and Mnu[key].active then return end Twn(b,0.25,{BackgroundColor3 = Thm[currentTheme].tabBackground}) end)
+    b.MouseButton1Click:Connect(function() Spg(key) end)
+    Mnu[key] = {btn = b, stroke = s, indicator = id, active = false}
+    return b
 end
 
-CreateMenuButton("Trang chủ","Home")
-CreateMenuButton("Fight","Fight")
-CreateMenuButton("AIM","Aim")
-CreateMenuButton("ESP","Esp")
-CreateMenuButton("Tùy chỉnh","Customize")
+CMb("Trang chủ","Home")
+CMb("Fight","Fight")
+CMb("AIM","Aim")
+CMb("ESP","Esp")
+CMb("Tùy chỉnh","Customize")
 
-local ContentArea = Instance.new("Frame") ContentArea.Size = UDim2.new(1,-146,1,-50) ContentArea.Position = UDim2.new(0,146,0,44)
-ContentArea.BackgroundColor3 = Color3.fromRGB(10,10,12) ContentArea.BackgroundTransparency = 0.2 ContentArea.BorderSizePixel = 0
-ContentArea.ClipsDescendants = true ContentArea.ZIndex = 3 ContentArea.Parent = MainFrame
-addCorner(ContentArea,10)
-local ContentStroke = addStroke(ContentArea, Color3.fromRGB(55,55,63), 1, 0.5)
-local PageContainer = Instance.new("Frame") PageContainer.Size = UDim2.new(1,0,1,0) PageContainer.BackgroundTransparency = 1 PageContainer.ZIndex = 4 PageContainer.Parent = ContentArea
-TH.ContentArea = ContentArea TH.ContentStroke = ContentStroke TH.PageContainer = PageContainer
+local Ca = Instance.new("Frame") Ca.Size = UDim2.new(1,-146,1,-50) Ca.Position = UDim2.new(0,146,0,44)
+Ca.BackgroundColor3 = Color3.fromRGB(10,10,12) Ca.BackgroundTransparency = 0.2 Ca.BorderSizePixel = 0
+Ca.ClipsDescendants = true Ca.ZIndex = 3 Ca.Parent = Mn
+Crn(Ca,10)
+local CSt = Str(Ca, Color3.fromRGB(55,55,63), 1, 0.5)
+local Pc = Instance.new("Frame") Pc.Size = UDim2.new(1,0,1,0) Pc.BackgroundTransparency = 1 Pc.ZIndex = 4 Pc.Parent = Ca
+TH.ContentArea = Ca TH.ContentStroke = CSt TH.PageContainer = Pc
 
-local function CreatePage(key)
-    local page = Instance.new("ScrollingFrame") page.Size = UDim2.new(1,0,1,0) page.BackgroundTransparency = 1
-    page.BorderSizePixel = 0 page.ScrollBarThickness = 2 page.ScrollBarImageColor3 = Themes[currentTheme].accent
-    page.ScrollBarImageTransparency = 0.2 page.CanvasSize = UDim2.new(0,0,0,0) page.ScrollingDirection = Enum.ScrollingDirection.Y
-    page.Visible = false page.ZIndex = 4 page.Parent = PageContainer
-    local list = Instance.new("UIListLayout") list.Padding = UDim.new(0,6) list.SortOrder = Enum.SortOrder.LayoutOrder list.Parent = page
-    local pad = Instance.new("UIPadding") pad.PaddingTop = UDim.new(0,10) pad.PaddingBottom = UDim.new(0,10)
-    pad.PaddingLeft = UDim.new(0,12) pad.PaddingRight = UDim.new(0,12) pad.Parent = page
-    list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() page.CanvasSize = UDim2.new(0,0,0,list.AbsoluteContentSize.Y+20) end)
-    Pages[key] = page
-    return page
+local function CPg(k)
+    local pg = Instance.new("ScrollingFrame") pg.Size = UDim2.new(1,0,1,0) pg.BackgroundTransparency = 1
+    pg.BorderSizePixel = 0 pg.ScrollBarThickness = 2 pg.ScrollBarImageColor3 = Thm[currentTheme].accent
+    pg.ScrollBarImageTransparency = 0.2 pg.CanvasSize = UDim2.new(0,0,0,0) pg.ScrollingDirection = Enum.ScrollingDirection.Y
+    pg.Visible = false pg.ZIndex = 4 pg.Parent = Pc
+    local l = Instance.new("UIListLayout") l.Padding = UDim.new(0,6) l.SortOrder = Enum.SortOrder.LayoutOrder l.Parent = pg
+    local p = Instance.new("UIPadding") p.PaddingTop = UDim.new(0,10) p.PaddingBottom = UDim.new(0,10)
+    p.PaddingLeft = UDim.new(0,12) p.PaddingRight = UDim.new(0,12) p.Parent = pg
+    l:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() pg.CanvasSize = UDim2.new(0,0,0,l.AbsoluteContentSize.Y+20) end)
+    Pgs[k] = pg
+    return pg
 end
-TH.CreatePage = CreatePage
+TH.CreatePage = CPg
 
-local HomePage = CreatePage("Home")
-local t0 = Themes[currentTheme]
-local ProfileRow = Instance.new("Frame") ProfileRow.Size = UDim2.new(1,0,0,54) ProfileRow.BackgroundColor3 = t0.elementBackground
-ProfileRow.BackgroundTransparency = 0.35 ProfileRow.BorderSizePixel = 0 ProfileRow.ZIndex = 5 ProfileRow.Parent = HomePage
-addCorner(ProfileRow,8)
-local ProfileStroke = addStroke(ProfileRow, t0.elementStroke, 1, 0.4)
-local AvatarFrame = Instance.new("Frame") AvatarFrame.Size = UDim2.new(0,42,0,42) AvatarFrame.Position = UDim2.new(0,10,0.5,0)
-AvatarFrame.AnchorPoint = Vector2.new(0,0.5) AvatarFrame.BackgroundColor3 = t0.elementBackground AvatarFrame.BorderSizePixel = 0
-AvatarFrame.ZIndex = 6 AvatarFrame.Parent = ProfileRow
-addCorner(AvatarFrame,999) addStroke(AvatarFrame, t0.accent, 1.5, 0.1)
-local AvatarImage = Instance.new("ImageLabel") AvatarImage.Size = UDim2.new(1,-4,1,-4) AvatarImage.Position = UDim2.new(0.5,0,0.5,0)
-AvatarImage.AnchorPoint = Vector2.new(0.5,0.5) AvatarImage.BackgroundTransparency = 1
-AvatarImage.Image = "rbxthumb://type=AvatarHeadShot&id="..Player.UserId.."&w=150&h=150" AvatarImage.ZIndex = 7 AvatarImage.Parent = AvatarFrame
-addCorner(AvatarImage,999)
-local DisplayNameLabel = Instance.new("TextLabel") DisplayNameLabel.Size = UDim2.new(1,-70,0,18) DisplayNameLabel.Position = UDim2.new(0,62,0,8)
-DisplayNameLabel.BackgroundTransparency = 1 DisplayNameLabel.Text = Player.DisplayName DisplayNameLabel.TextColor3 = t0.accent
-DisplayNameLabel.Font = Enum.Font.GothamBold DisplayNameLabel.TextSize = 13 DisplayNameLabel.TextXAlignment = Enum.TextXAlignment.Left
-DisplayNameLabel.ZIndex = 6 DisplayNameLabel.Parent = ProfileRow
-local UsernameLabel = Instance.new("TextLabel") UsernameLabel.Size = UDim2.new(1,-70,0,14) UsernameLabel.Position = UDim2.new(0,62,0,28)
-UsernameLabel.BackgroundTransparency = 1 UsernameLabel.Text = "@"..Player.Name UsernameLabel.TextColor3 = t0.subText
-UsernameLabel.Font = Enum.Font.Gotham UsernameLabel.TextSize = 11 UsernameLabel.TextXAlignment = Enum.TextXAlignment.Left
-UsernameLabel.ZIndex = 6 UsernameLabel.Parent = ProfileRow
-TH.ProfileRow = ProfileRow TH.ProfileStroke = ProfileStroke TH.DisplayNameLabel = DisplayNameLabel TH.UsernameLabel = UsernameLabel
+local Hpg = CPg("Home")
+local T0 = Thm[currentTheme]
+local Pr = Instance.new("Frame") Pr.Size = UDim2.new(1,0,0,54) Pr.BackgroundColor3 = T0.elementBackground
+Pr.BackgroundTransparency = 0.35 Pr.BorderSizePixel = 0 Pr.ZIndex = 5 Pr.Parent = Hpg
+Crn(Pr,8)
+local PS = Str(Pr, T0.elementStroke, 1, 0.4)
+local Af = Instance.new("Frame") Af.Size = UDim2.new(0,42,0,42) Af.Position = UDim2.new(0,10,0.5,0)
+Af.AnchorPoint = Vector2.new(0,0.5) Af.BackgroundColor3 = T0.elementBackground Af.BorderSizePixel = 0
+Af.ZIndex = 6 Af.Parent = Pr
+Crn(Af,999) Str(Af, T0.accent, 1.5, 0.1)
+local Ai = Instance.new("ImageLabel") Ai.Size = UDim2.new(1,-4,1,-4) Ai.Position = UDim2.new(0.5,0,0.5,0)
+Ai.AnchorPoint = Vector2.new(0.5,0.5) Ai.BackgroundTransparency = 1
+Ai.Image = "rbxthumb://type=AvatarHeadShot&id="..Plr.UserId.."&w=150&h=150" Ai.ZIndex = 7 Ai.Parent = Af
+Crn(Ai,999)
+local Dnl = Instance.new("TextLabel") Dnl.Size = UDim2.new(1,-70,0,18) Dnl.Position = UDim2.new(0,62,0,8)
+Dnl.BackgroundTransparency = 1 Dnl.Text = Plr.DisplayName Dnl.TextColor3 = T0.accent
+Dnl.Font = Enum.Font.GothamBold Dnl.TextSize = 13 Dnl.TextXAlignment = Enum.TextXAlignment.Left
+Dnl.ZIndex = 6 Dnl.Parent = Pr
+local Unl = Instance.new("TextLabel") Unl.Size = UDim2.new(1,-70,0,14) Unl.Position = UDim2.new(0,62,0,28)
+Unl.BackgroundTransparency = 1 Unl.Text = "@"..Plr.Name Unl.TextColor3 = T0.subText
+Unl.Font = Enum.Font.Gotham Unl.TextSize = 11 Unl.TextXAlignment = Enum.TextXAlignment.Left
+Unl.ZIndex = 6 Unl.Parent = Pr
+TH.ProfileRow = Pr TH.ProfileStroke = PS TH.DisplayNameLabel = Dnl TH.UsernameLabel = Unl
 
-local StatusHeader = Instance.new("TextLabel") StatusHeader.Size = UDim2.new(1,0,0,18) StatusHeader.BackgroundTransparency = 1
-StatusHeader.Text = "◆  Trạng thái hệ thống" StatusHeader.TextColor3 = t0.accent StatusHeader.Font = Enum.Font.GothamBold
-StatusHeader.TextSize = 11 StatusHeader.TextXAlignment = Enum.TextXAlignment.Left StatusHeader.ZIndex = 5 StatusHeader.Parent = HomePage
-local StatusRows = {}
-local function CreateStatusRow(labelText, valueText)
-    local row = Instance.new("Frame") row.Size = UDim2.new(1,0,0,22) row.BackgroundColor3 = Themes[currentTheme].elementBackground
-    row.BackgroundTransparency = 0.4 row.BorderSizePixel = 0 row.ZIndex = 5 row.Parent = HomePage
-    addCorner(row,6)
-    local s = addStroke(row, Themes[currentTheme].elementStroke, 1, 0.55)
-    local lbl = Instance.new("TextLabel") lbl.Size = UDim2.new(0.5,-14,1,0) lbl.Position = UDim2.new(0,12,0,0) lbl.BackgroundTransparency = 1
-    lbl.Text = labelText lbl.TextColor3 = Themes[currentTheme].subText lbl.Font = Enum.Font.Gotham lbl.TextSize = 10
-    lbl.TextXAlignment = Enum.TextXAlignment.Left lbl.ZIndex = 6 lbl.Parent = row
-    local val = Instance.new("TextLabel") val.Size = UDim2.new(0.5,-14,1,0) val.Position = UDim2.new(0.5,2,0,0) val.BackgroundTransparency = 1
-    val.Text = valueText or "—" val.TextColor3 = Themes[currentTheme].accent val.Font = Enum.Font.GothamBold val.TextSize = 10
-    val.TextXAlignment = Enum.TextXAlignment.Right val.ZIndex = 6 val.Parent = row
-    table.insert(StatusRows,{row = row, stroke = s, label = lbl, value = val})
-    return row, val
+local Sh = Instance.new("TextLabel") Sh.Size = UDim2.new(1,0,0,18) Sh.BackgroundTransparency = 1
+Sh.Text = "◆  Trạng thái hệ thống" Sh.TextColor3 = T0.accent Sh.Font = Enum.Font.GothamBold
+Sh.TextSize = 11 Sh.TextXAlignment = Enum.TextXAlignment.Left Sh.ZIndex = 5 Sh.Parent = Hpg
+local SRs = {}
+local function CSR(lt, vt)
+    local r = Instance.new("Frame") r.Size = UDim2.new(1,0,0,22) r.BackgroundColor3 = Thm[currentTheme].elementBackground
+    r.BackgroundTransparency = 0.4 r.BorderSizePixel = 0 r.ZIndex = 5 r.Parent = Hpg
+    Crn(r,6)
+    local s = Str(r, Thm[currentTheme].elementStroke, 1, 0.55)
+    local l = Instance.new("TextLabel") l.Size = UDim2.new(0.5,-14,1,0) l.Position = UDim2.new(0,12,0,0) l.BackgroundTransparency = 1
+    l.Text = lt l.TextColor3 = Thm[currentTheme].subText l.Font = Enum.Font.Gotham l.TextSize = 10
+    l.TextXAlignment = Enum.TextXAlignment.Left l.ZIndex = 6 l.Parent = r
+    local v = Instance.new("TextLabel") v.Size = UDim2.new(0.5,-14,1,0) v.Position = UDim2.new(0.5,2,0,0) v.BackgroundTransparency = 1
+    v.Text = vt or "—" v.TextColor3 = Thm[currentTheme].accent v.Font = Enum.Font.GothamBold v.TextSize = 10
+    v.TextXAlignment = Enum.TextXAlignment.Right v.ZIndex = 6 v.Parent = r
+    table.insert(SRs,{row = r, stroke = s, label = l, value = v})
+    return r, v
 end
-CreateStatusRow("Phiên bản", Version)
-CreateStatusRow("Anti-cheat","Đang hook")
-CreateStatusRow("Anti-teleport","Bảo vệ")
-CreateStatusRow("Người chơi trực tuyến", tostring(#Players:GetPlayers()))
-local GameHeader = Instance.new("TextLabel") GameHeader.Size = UDim2.new(1,0,0,18) GameHeader.BackgroundTransparency = 1
-GameHeader.Text = "◆  Thông tin game" GameHeader.TextColor3 = t0.accent GameHeader.Font = Enum.Font.GothamBold
-GameHeader.TextSize = 11 GameHeader.TextXAlignment = Enum.TextXAlignment.Left GameHeader.ZIndex = 5 GameHeader.Parent = HomePage
-local GameNameLabel = Instance.new("TextLabel") GameNameLabel.Size = UDim2.new(1,0,0,20) GameNameLabel.BackgroundTransparency = 1
-GameNameLabel.Text = "🎮  Đang tải tên game..." GameNameLabel.TextColor3 = t0.text GameNameLabel.Font = Enum.Font.GothamBold
-GameNameLabel.TextSize = 11 GameNameLabel.TextXAlignment = Enum.TextXAlignment.Left GameNameLabel.ZIndex = 5 GameNameLabel.Parent = HomePage
-CreateStatusRow("Place ID", tostring(game.PlaceId))
-local _, TimeLabel = CreateStatusRow("Thời gian hiện tại","") TimeLabel.Text = os.date("%H:%M:%S")
-local HotkeyHint = Instance.new("TextLabel") HotkeyHint.Size = UDim2.new(1,0,0,14) HotkeyHint.BackgroundTransparency = 1
-HotkeyHint.Text = "⌨  RightShift = ẩn / hiện menu  •  Delete = tắt hẳn script" HotkeyHint.TextColor3 = t0.subText
-HotkeyHint.Font = Enum.Font.Gotham HotkeyHint.TextSize = 9 HotkeyHint.TextXAlignment = Enum.TextXAlignment.Left HotkeyHint.ZIndex = 5 HotkeyHint.Parent = HomePage
-TH.StatusHeader = StatusHeader TH.StatusRows = StatusRows TH.GameHeader = GameHeader TH.GameNameLabel = GameNameLabel TH.HotkeyHint = HotkeyHint TH.HomePage = HomePage TH.t0 = t0
+CSR("Phiên bản", Ver)
+CSR("Anti-cheat","Đang hook")
+CSR("Anti-teleport","Bảo vệ")
+CSR("Người chơi trực tuyến", tostring(#Players:GetPlayers()))
+local Gh = Instance.new("TextLabel") Gh.Size = UDim2.new(1,0,0,18) Gh.BackgroundTransparency = 1
+Gh.Text = "◆  Thông tin game" Gh.TextColor3 = T0.accent Gh.Font = Enum.Font.GothamBold
+Gh.TextSize = 11 Gh.TextXAlignment = Enum.TextXAlignment.Left Gh.ZIndex = 5 Gh.Parent = Hpg
+local Gnl = Instance.new("TextLabel") Gnl.Size = UDim2.new(1,0,0,20) Gnl.BackgroundTransparency = 1
+Gnl.Text = "🎮  Đang tải tên game..." Gnl.TextColor3 = T0.text Gnl.Font = Enum.Font.GothamBold
+Gnl.TextSize = 11 Gnl.TextXAlignment = Enum.TextXAlignment.Left Gnl.ZIndex = 5 Gnl.Parent = Hpg
+CSR("Place ID", tostring(game.PlaceId))
+local _, Tl = CSR("Thời gian hiện tại","") Tl.Text = os.date("%H:%M:%S")
+local Hh = Instance.new("TextLabel") Hh.Size = UDim2.new(1,0,0,14) Hh.BackgroundTransparency = 1
+Hh.Text = "⌨  RightShift = ẩn / hiện menu  •  Delete = tắt hẳn script" Hh.TextColor3 = T0.subText
+Hh.Font = Enum.Font.Gotham Hh.TextSize = 9 Hh.TextXAlignment = Enum.TextXAlignment.Left Hh.ZIndex = 5 Hh.Parent = Hpg
+TH.StatusHeader = Sh TH.StatusRows = SRs TH.GameHeader = Gh TH.GameNameLabel = Gnl TH.HotkeyHint = Hh TH.HomePage = Hpg TH.t0 = T0
 
-local HumanoidDefaults = {}
-local function captureHumanoidDefaults()
-    local hum = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
-    if not hum then return end
-    HumanoidDefaults.WalkSpeed = hum.WalkSpeed HumanoidDefaults.UseJumpPower = hum.UseJumpPower
-    HumanoidDefaults.JumpPower = hum.JumpPower HumanoidDefaults.JumpHeight = hum.JumpHeight
+local HD = {}
+local function CapHd()
+    local h = Plr.Character and Plr.Character:FindFirstChildOfClass("Humanoid")
+    if not h then return end
+    HD.WalkSpeed = h.WalkSpeed HD.UseJumpPower = h.UseJumpPower
+    HD.JumpPower = h.JumpPower HD.JumpHeight = h.JumpHeight
 end
-captureHumanoidDefaults()
-TH.HumanoidDefaults = HumanoidDefaults
+CapHd()
+TH.HumanoidDefaults = HD
 
-local function CreateSlider(config)
-    local parent = config.parent local nameText = config.name local minVal = config.min local maxVal = config.max
-    local defaultVal = config.default local decimals = config.decimals or 0 local suffix = config.suffix or ""
-    local callback = config.callback or function() end local warnThreshold = config.warnThreshold
-    local hasToggle = config.hasToggle or false local toggleDefault = config.toggleDefault or false
-    local containerHeight = hasToggle and 46 or 42
-    local container = Instance.new("Frame") container.Size = UDim2.new(1,0,0,containerHeight)
-    container.BackgroundColor3 = Themes[currentTheme].elementBackground container.BackgroundTransparency = 0.4
-    container.BorderSizePixel = 0 container.ZIndex = 5 container.Parent = parent
-    addCorner(container,6)
-    local containerStroke = addStroke(container, Themes[currentTheme].elementStroke, 1, 0.55)
-    local labelRow = Instance.new("Frame") labelRow.Size = UDim2.new(1,-20,0,16) labelRow.Position = UDim2.new(0,10,0,5)
-    labelRow.BackgroundTransparency = 1 labelRow.ZIndex = 6 labelRow.Parent = container
-    local nameLbl = Instance.new("TextLabel") nameLbl.Size = UDim2.new(0.6,0,1,0) nameLbl.BackgroundTransparency = 1
-    nameLbl.Text = nameText nameLbl.TextColor3 = Themes[currentTheme].subText nameLbl.Font = Enum.Font.Gotham
-    nameLbl.TextSize = 10 nameLbl.TextXAlignment = Enum.TextXAlignment.Left nameLbl.ZIndex = 7 nameLbl.Parent = labelRow
-    local valLbl = Instance.new("TextLabel") valLbl.Size = UDim2.new(0.4,0,1,0) valLbl.Position = UDim2.new(0.6,0,0,0)
-    valLbl.BackgroundTransparency = 1 valLbl.TextColor3 = Themes[currentTheme].accent valLbl.Font = Enum.Font.GothamBold
-    valLbl.TextSize = 10 valLbl.TextXAlignment = Enum.TextXAlignment.Right valLbl.ZIndex = 7 valLbl.Parent = labelRow
-    local track = Instance.new("Frame") track.Size = UDim2.new(1,-20,0,4) track.Position = UDim2.new(0,10,0,28)
-    track.BackgroundColor3 = Themes[currentTheme].elementStroke track.BorderSizePixel = 0 track.ZIndex = 6 track.Parent = container
-    addCorner(track,2)
-    local fill = Instance.new("Frame") fill.BackgroundColor3 = Themes[currentTheme].accent fill.BorderSizePixel = 0 fill.ZIndex = 7 fill.Parent = track
-    addCorner(fill,2)
-    local handle = Instance.new("Frame") handle.Size = UDim2.new(0,12,0,12) handle.AnchorPoint = Vector2.new(0.5,0.5)
-    handle.Position = UDim2.new(0,0,0.5,0) handle.BackgroundColor3 = Themes[currentTheme].accentLight handle.BorderSizePixel = 0
-    handle.ZIndex = 8 handle.Parent = track
-    addCorner(handle,999)
-    local handleStroke = addStroke(handle, Themes[currentTheme].accent, 1.5, 0)
-    local toggleBg, toggleKnob
-    if hasToggle then
-        nameLbl.Size = UDim2.new(1,-120,1,0) valLbl.Size = UDim2.new(0,60,1,0) valLbl.Position = UDim2.new(1,-112,0,0)
-        toggleBg = Instance.new("Frame") toggleBg.Size = UDim2.new(0,40,0,20) toggleBg.Position = UDim2.new(1,-48,0.5,-10)
-        toggleBg.BackgroundColor3 = Themes[currentTheme].elementStroke toggleBg.BorderSizePixel = 0 toggleBg.ZIndex = 6 toggleBg.Parent = labelRow
-        addCorner(toggleBg,999)
-        toggleKnob = Instance.new("Frame") toggleKnob.Size = UDim2.new(0,14,0,14) toggleKnob.Position = UDim2.new(0,3,0.5,-7)
-        toggleKnob.BackgroundColor3 = Themes[currentTheme].subText toggleKnob.BorderSizePixel = 0 toggleKnob.ZIndex = 7 toggleKnob.Parent = toggleBg
-        addCorner(toggleKnob,999)
+local function CSl(cfg)
+    local pa = cfg.parent local nm = cfg.name local mn = cfg.min local mx = cfg.max
+    local df = cfg.default local dc = cfg.decimals or 0 local sf = cfg.suffix or ""
+    local cb = cfg.callback or function() end local wt = cfg.warnThreshold
+    local ht = cfg.hasToggle or false local td = cfg.toggleDefault or false
+    local ch = ht and 46 or 42
+    local c = Instance.new("Frame") c.Size = UDim2.new(1,0,0,ch)
+    c.BackgroundColor3 = Thm[currentTheme].elementBackground c.BackgroundTransparency = 0.4
+    c.BorderSizePixel = 0 c.ZIndex = 5 c.Parent = pa
+    Crn(c,6)
+    local cs = Str(c, Thm[currentTheme].elementStroke, 1, 0.55)
+    local lr = Instance.new("Frame") lr.Size = UDim2.new(1,-20,0,16) lr.Position = UDim2.new(0,10,0,5)
+    lr.BackgroundTransparency = 1 lr.ZIndex = 6 lr.Parent = c
+    local nl = Instance.new("TextLabel") nl.Size = UDim2.new(0.6,0,1,0) nl.BackgroundTransparency = 1
+    nl.Text = nm nl.TextColor3 = Thm[currentTheme].subText nl.Font = Enum.Font.Gotham
+    nl.TextSize = 10 nl.TextXAlignment = Enum.TextXAlignment.Left nl.ZIndex = 7 nl.Parent = lr
+    local vl = Instance.new("TextLabel") vl.Size = UDim2.new(0.4,0,1,0) vl.Position = UDim2.new(0.6,0,0,0)
+    vl.BackgroundTransparency = 1 vl.TextColor3 = Thm[currentTheme].accent vl.Font = Enum.Font.GothamBold
+    vl.TextSize = 10 vl.TextXAlignment = Enum.TextXAlignment.Right vl.ZIndex = 7 vl.Parent = lr
+    local tk = Instance.new("Frame") tk.Size = UDim2.new(1,-20,0,4) tk.Position = UDim2.new(0,10,0,28)
+    tk.BackgroundColor3 = Thm[currentTheme].elementStroke tk.BorderSizePixel = 0 tk.ZIndex = 6 tk.Parent = c
+    Crn(tk,2)
+    local fl = Instance.new("Frame") fl.BackgroundColor3 = Thm[currentTheme].accent fl.BorderSizePixel = 0 fl.ZIndex = 7 fl.Parent = tk
+    Crn(fl,2)
+    local hl = Instance.new("Frame") hl.Size = UDim2.new(0,12,0,12) hl.AnchorPoint = Vector2.new(0.5,0.5)
+    hl.Position = UDim2.new(0,0,0.5,0) hl.BackgroundColor3 = Thm[currentTheme].accentLight hl.BorderSizePixel = 0
+    hl.ZIndex = 8 hl.Parent = tk
+    Crn(hl,999)
+    local hs = Str(hl, Thm[currentTheme].accent, 1.5, 0)
+    local tb, tkn
+    if ht then
+        nl.Size = UDim2.new(1,-120,1,0) vl.Size = UDim2.new(0,60,1,0) vl.Position = UDim2.new(1,-112,0,0)
+        tb = Instance.new("Frame") tb.Size = UDim2.new(0,40,0,20) tb.Position = UDim2.new(1,-48,0.5,-10)
+        tb.BackgroundColor3 = Thm[currentTheme].elementStroke tb.BorderSizePixel = 0 tb.ZIndex = 6 tb.Parent = lr
+        Crn(tb,999)
+        tkn = Instance.new("Frame") tkn.Size = UDim2.new(0,14,0,14) tkn.Position = UDim2.new(0,3,0.5,-7)
+        tkn.BackgroundColor3 = Thm[currentTheme].subText tkn.BorderSizePixel = 0 tkn.ZIndex = 7 tkn.Parent = tb
+        Crn(tkn,999)
     end
-    local value = defaultVal local enabled = toggleDefault
-    local function formatVal(v) if decimals <= 0 then return tostring(math.floor(v+0.5))..suffix end return string.format("%."..decimals.."f", v)..suffix end
-    local function snapVal(v) if decimals <= 0 then return math.floor(v+0.5) end local mult = 10^decimals return math.floor(v*mult+0.5)/mult end
-    local function applyValue()
-        local hum = Player.Character and Player.Character:FindFirstChildOfClass("Humanoid")
-        if not hum then return end
-        if nameText == "Tốc độ chạy" then
-            if enabled then hum.WalkSpeed = value elseif HumanoidDefaults.WalkSpeed then hum.WalkSpeed = HumanoidDefaults.WalkSpeed end
-        elseif nameText == "Lực nhảy" then
-            if enabled then
-                pcall(function() hum.UseJumpPower = true end) pcall(function() hum.JumpPower = value end) pcall(function() hum.JumpHeight = value end)
-            elseif HumanoidDefaults.UseJumpPower ~= nil then
-                pcall(function() hum.UseJumpPower = HumanoidDefaults.UseJumpPower end)
-                pcall(function() hum.JumpPower = HumanoidDefaults.JumpPower end)
-                pcall(function() hum.JumpHeight = HumanoidDefaults.JumpHeight end)
+    local v = df local en = td
+    local function Fv(x) if dc <= 0 then return tostring(math.floor(x+0.5))..sf end return string.format("%."..dc.."f", x)..sf end
+    local function Sv(x) if dc <= 0 then return math.floor(x+0.5) end local m = 10^dc return math.floor(x*m+0.5)/m end
+    local function Av()
+        local h = Plr.Character and Plr.Character:FindFirstChildOfClass("Humanoid")
+        if not h then return end
+        if nm == "Tốc độ chạy" then
+            if en then h.WalkSpeed = v elseif HD.WalkSpeed then h.WalkSpeed = HD.WalkSpeed end
+        elseif nm == "Lực nhảy" then
+            if en then
+                pcall(function() h.UseJumpPower = true end) pcall(function() h.JumpPower = v end) pcall(function() h.JumpHeight = v end)
+            elseif HD.UseJumpPower ~= nil then
+                pcall(function() h.UseJumpPower = HD.UseJumpPower end)
+                pcall(function() h.JumpPower = HD.JumpPower end)
+                pcall(function() h.JumpHeight = HD.JumpHeight end)
             end
         end
     end
-    local function setValue(v)
-        v = math.clamp(snapVal(v), minVal, maxVal) value = v
-        local pct = (v-minVal)/(maxVal-minVal) fill.Size = UDim2.new(pct,0,1,0) handle.Position = UDim2.new(pct,0,0.5,0)
-        valLbl.Text = formatVal(v)
-        if warnThreshold and v > warnThreshold then
-            valLbl.TextColor3 = Color3.fromRGB(255,90,90) containerStroke.Color = Color3.fromRGB(255,90,90) containerStroke.Transparency = 0.2
+    local function Sv2(x)
+        x = math.clamp(Sv(x), mn, mx) v = x
+        local p = (x-mn)/(mx-mn) fl.Size = UDim2.new(p,0,1,0) hl.Position = UDim2.new(p,0,0.5,0)
+        vl.Text = Fv(x)
+        if wt and x > wt then
+            vl.TextColor3 = Color3.fromRGB(255,90,90) cs.Color = Color3.fromRGB(255,90,90) cs.Transparency = 0.2
         else
-            valLbl.TextColor3 = Themes[currentTheme].accent containerStroke.Color = Themes[currentTheme].elementStroke containerStroke.Transparency = 0.55
+            vl.TextColor3 = Thm[currentTheme].accent cs.Color = Thm[currentTheme].elementStroke cs.Transparency = 0.55
         end
-        callback(v) applyValue()
+        cb(x) Av()
     end
-    local dragging = false local dragTouchId = nil
-    local function updateFromX(x)
-        local absX = track.AbsolutePosition.X local width = track.AbsoluteSize.X
-        if width <= 0 then return end
-        local pct = math.clamp((x-absX)/width,0,1) setValue(minVal+pct*(maxVal-minVal))
+    local dr = false local dt = nil
+    local function Ux(x)
+        local ax = tk.AbsolutePosition.X local w = tk.AbsoluteSize.X
+        if w <= 0 then return end
+        local p = math.clamp((x-ax)/w,0,1) Sv2(mn+p*(mx-mn))
     end
-    local function beginDrag(input)
-        if dragging then return end if DraggingInputs[input] then return end
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
-            DraggingInputs[input] = true dragging = true dragTouchId = nil updateFromX(input.Position.X)
-        elseif input.UserInputType == Enum.UserInputType.Touch then
-            DraggingInputs[input] = true dragging = true dragTouchId = input updateFromX(input.Position.X)
+    local function Bd(i)
+        if dr then return end if Drg[i] then return end
+        if i.UserInputType == Enum.UserInputType.MouseButton1 then
+            Drg[i] = true dr = true dt = nil Ux(i.Position.X)
+        elseif i.UserInputType == Enum.UserInputType.Touch then
+            Drg[i] = true dr = true dt = i Ux(i.Position.X)
         end
     end
-    track.InputBegan:Connect(beginDrag) handle.InputBegan:Connect(beginDrag)
-    UserInputService.InputChanged:Connect(function(input)
-        if not dragging then return end
-        if dragTouchId == nil and input.UserInputType == Enum.UserInputType.MouseMovement then updateFromX(input.Position.X)
-        elseif dragTouchId ~= nil and input == dragTouchId then updateFromX(input.Position.X) end
+    tk.InputBegan:Connect(Bd) hl.InputBegan:Connect(Bd)
+    UIS.InputChanged:Connect(function(i)
+        if not dr then return end
+        if dt == nil and i.UserInputType == Enum.UserInputType.MouseMovement then Ux(i.Position.X)
+        elseif dt ~= nil and i == dt then Ux(i.Position.X) end
     end)
-    UserInputService.InputEnded:Connect(function(input)
-        if not dragging then return end
-        if (dragTouchId == nil and input.UserInputType == Enum.UserInputType.MouseButton1) or (dragTouchId ~= nil and input == dragTouchId) then
-            dragging = false DraggingInputs[input] = nil dragTouchId = nil
+    UIS.InputEnded:Connect(function(i)
+        if not dr then return end
+        if (dt == nil and i.UserInputType == Enum.UserInputType.MouseButton1) or (dt ~= nil and i == dt) then
+            dr = false Drg[i] = nil dt = nil
         end
     end)
-    setValue(defaultVal)
-    if hasToggle and toggleBg and toggleKnob then
-        local toggleBtn = Instance.new("TextButton") toggleBtn.Size = UDim2.new(1,0,1,0) toggleBtn.BackgroundTransparency = 1 toggleBtn.Text = "" toggleBtn.ZIndex = 8 toggleBtn.Parent = toggleBg
-        local function refreshToggle()
-            if enabled then
-                tween(toggleBg,0.15,{BackgroundColor3 = Themes[currentTheme].accent})
-                tween(toggleKnob,0.15,{Position = UDim2.new(1,-17,0.5,-7), BackgroundColor3 = Themes[currentTheme].tabSelectedText})
+    Sv2(df)
+    if ht and tb and tkn then
+        local bt = Instance.new("TextButton") bt.Size = UDim2.new(1,0,1,0) bt.BackgroundTransparency = 1 bt.Text = "" bt.ZIndex = 8 bt.Parent = tb
+        local function Rt()
+            if en then
+                Twn(tb,0.15,{BackgroundColor3 = Thm[currentTheme].accent})
+                Twn(tkn,0.15,{Position = UDim2.new(1,-17,0.5,-7), BackgroundColor3 = Thm[currentTheme].tabSelectedText})
             else
-                tween(toggleBg,0.15,{BackgroundColor3 = Themes[currentTheme].elementStroke})
-                tween(toggleKnob,0.15,{Position = UDim2.new(0,3,0.5,-7), BackgroundColor3 = Themes[currentTheme].subText})
+                Twn(tb,0.15,{BackgroundColor3 = Thm[currentTheme].elementStroke})
+                Twn(tkn,0.15,{Position = UDim2.new(0,3,0.5,-7), BackgroundColor3 = Thm[currentTheme].subText})
             end
         end
-        refreshToggle()
-        toggleBtn.MouseButton1Click:Connect(function() enabled = not enabled refreshToggle() applyValue() end)
+        Rt()
+        bt.MouseButton1Click:Connect(function() en = not en Rt() Av() end)
     end
-    local sliderObj = {frame = container, stroke = containerStroke, label = nameLbl, valueLabel = valLbl, track = track, fill = fill, handle = handle, handleStroke = handleStroke, setValue = setValue, getValue = function() return value end, reapply = applyValue, warnThreshold = warnThreshold, getEnabled = function() return enabled end, hasToggle = hasToggle}
-    table.insert(SliderList, sliderObj)
-    return sliderObj
+    local so = {frame = c, stroke = cs, label = nl, valueLabel = vl, track = tk, fill = fl, handle = hl, handleStroke = hs, setValue = Sv2, getValue = function() return v end, reapply = Av, warnThreshold = wt, getEnabled = function() return en end, hasToggle = ht}
+    table.insert(Sld, so)
+    return so
 end
-TH.CreateSlider = CreateSlider
+TH.CreateSlider = CSl
 
-local FightPage = CreatePage("Fight")
-local tFight = Themes[currentTheme]
-local FightHeader = Instance.new("TextLabel") FightHeader.Size = UDim2.new(1,0,0,20) FightHeader.BackgroundTransparency = 1
-FightHeader.Text = "⚔  FIGHT" FightHeader.TextColor3 = tFight.accent FightHeader.Font = Enum.Font.GothamBold FightHeader.TextSize = 12
-FightHeader.TextXAlignment = Enum.TextXAlignment.Left FightHeader.ZIndex = 5 FightHeader.Parent = FightPage FightHeader.LayoutOrder = 1
+local Fpg = CPg("Fight")
+local Tf = Thm[currentTheme]
+local Fh = Instance.new("TextLabel") Fh.Size = UDim2.new(1,0,0,20) Fh.BackgroundTransparency = 1
+Fh.Text = "⚔  FIGHT" Fh.TextColor3 = Tf.accent Fh.Font = Enum.Font.GothamBold Fh.TextSize = 12
+Fh.TextXAlignment = Enum.TextXAlignment.Left Fh.ZIndex = 5 Fh.Parent = Fpg Fh.LayoutOrder = 1
 
-local AntiStompRow = Instance.new("Frame") AntiStompRow.Size = UDim2.new(1,0,0,30) AntiStompRow.BackgroundColor3 = tFight.elementBackground
-AntiStompRow.BackgroundTransparency = 0.3 AntiStompRow.BorderSizePixel = 0 AntiStompRow.ZIndex = 5 AntiStompRow.Parent = FightPage AntiStompRow.LayoutOrder = 2
-addCorner(AntiStompRow,6) addStroke(AntiStompRow, tFight.elementStroke, 1, 0.4)
-local AntiStompLbl = Instance.new("TextLabel") AntiStompLbl.Size = UDim2.new(1,-60,1,0) AntiStompLbl.Position = UDim2.new(0,10,0,0)
-AntiStompLbl.BackgroundTransparency = 1 AntiStompLbl.Text = "🛡  Anti Stomp" AntiStompLbl.TextColor3 = tFight.text
-AntiStompLbl.Font = Enum.Font.GothamBold AntiStompLbl.TextSize = 10 AntiStompLbl.TextXAlignment = Enum.TextXAlignment.Left
-AntiStompLbl.ZIndex = 6 AntiStompLbl.Parent = AntiStompRow
-local AntiStompStatus = Instance.new("TextLabel") AntiStompStatus.Size = UDim2.new(0,40,1,0) AntiStompStatus.Position = UDim2.new(1,-50,0,0)
-AntiStompStatus.BackgroundTransparency = 1 AntiStompStatus.Text = "OFF" AntiStompStatus.TextColor3 = tFight.subText
-AntiStompStatus.Font = Enum.Font.GothamBold AntiStompStatus.TextSize = 9 AntiStompStatus.TextXAlignment = Enum.TextXAlignment.Right
-AntiStompStatus.ZIndex = 6 AntiStompStatus.Parent = AntiStompRow
-local AntiStompBtn = Instance.new("TextButton") AntiStompBtn.Size = UDim2.new(1,0,1,0) AntiStompBtn.BackgroundTransparency = 1 AntiStompBtn.Text = "" AntiStompBtn.ZIndex = 7 AntiStompBtn.Parent = AntiStompRow
+local Ar = Instance.new("Frame") Ar.Size = UDim2.new(1,0,0,30) Ar.BackgroundColor3 = Tf.elementBackground
+Ar.BackgroundTransparency = 0.3 Ar.BorderSizePixel = 0 Ar.ZIndex = 5 Ar.Parent = Fpg Ar.LayoutOrder = 2
+Crn(Ar,6) Str(Ar, Tf.elementStroke, 1, 0.4)
+local Al = Instance.new("TextLabel") Al.Size = UDim2.new(1,-60,1,0) Al.Position = UDim2.new(0,10,0,0)
+Al.BackgroundTransparency = 1 Al.Text = "🛡  Anti Stomp" Al.TextColor3 = Tf.text
+Al.Font = Enum.Font.GothamBold Al.TextSize = 10 Al.TextXAlignment = Enum.TextXAlignment.Left
+Al.ZIndex = 6 Al.Parent = Ar
+local As = Instance.new("TextLabel") As.Size = UDim2.new(0,40,1,0) As.Position = UDim2.new(1,-50,0,0)
+As.BackgroundTransparency = 1 As.Text = "OFF" As.TextColor3 = Tf.subText
+As.Font = Enum.Font.GothamBold As.TextSize = 9 As.TextXAlignment = Enum.TextXAlignment.Right
+As.ZIndex = 6 As.Parent = Ar
+local Ab = Instance.new("TextButton") Ab.Size = UDim2.new(1,0,1,0) Ab.BackgroundTransparency = 1 Ab.Text = "" Ab.ZIndex = 7 Ab.Parent = Ar
 TH.antiStompEnabled = false TH.antiStompPart = nil
-TH.AntiStompStatus = AntiStompStatus TH.AntiStompRow = AntiStompRow
-AntiStompBtn.MouseButton1Click:Connect(function()
+TH.AntiStompStatus = As TH.AntiStompRow = Ar
+Ab.MouseButton1Click:Connect(function()
     TH.antiStompEnabled = not TH.antiStompEnabled
     if TH.antiStompEnabled then
-        AntiStompStatus.Text = "ON" AntiStompStatus.TextColor3 = tFight.accent tween(AntiStompRow,0.2,{BackgroundTransparency = 0.15})
+        As.Text = "ON" As.TextColor3 = Tf.accent Twn(Ar,0.2,{BackgroundTransparency = 0.15})
         task.spawn(function()
-            local humanoid, head
-            local function setup(char) humanoid = char:WaitForChild("Humanoid",5) head = char:WaitForChild("Head",5) end
-            if Player.Character then setup(Player.Character) end
-            Player.CharacterAdded:Connect(setup)
+            local h, hd
+            local function St(ch) h = ch:WaitForChild("Humanoid",5) hd = ch:WaitForChild("Head",5) end
+            if Plr.Character then St(Plr.Character) end
+            Plr.CharacterAdded:Connect(St)
             while TH.antiStompEnabled do
                 task.wait(0.1)
-                local low = humanoid and humanoid.Health > 0 and humanoid.Health < humanoid.MaxHealth*0.3
-                if low and head and head.Parent and head.Position.Y > workspace.FallenPartsDestroyHeight+360 then
+                local lw = h and h.Health > 0 and h.Health < h.MaxHealth*0.3
+                if lw and hd and hd.Parent and hd.Position.Y > workspace.FallenPartsDestroyHeight+360 then
                     if not (TH.antiStompPart and TH.antiStompPart.Parent) then
-                        local part = Instance.new("Part") part.Name = "TH_AntiStomp" part.Size = Vector3.new(999,4,999)
-                        part.Anchored = true part.CanCollide = true part.CanQuery = false part.CanTouch = false part.Transparency = 1 part.Color = Color3.fromRGB(255,0,0) part.Parent = workspace
-                        TH.antiStompPart = part
+                        local p = Instance.new("Part") p.Name = "TH_AntiStomp" p.Size = Vector3.new(999,4,999)
+                        p.Anchored = true p.CanCollide = true p.CanQuery = false p.CanTouch = false p.Transparency = 1 p.Color = Color3.fromRGB(255,0,0) p.Parent = workspace
+                        TH.antiStompPart = p
                     end
-                    TH.antiStompPart.CFrame = CFrame.new(head.Position + Vector3.new(0,2.5,0))
+                    TH.antiStompPart.CFrame = CFrame.new(hd.Position + Vector3.new(0,2.5,0))
                 elseif TH.antiStompPart and TH.antiStompPart.Parent then
                     TH.antiStompPart:Destroy() TH.antiStompPart = nil
                 end
@@ -380,156 +377,150 @@ AntiStompBtn.MouseButton1Click:Connect(function()
             if TH.antiStompPart and TH.antiStompPart.Parent then TH.antiStompPart:Destroy() end TH.antiStompPart = nil
         end)
     else
-        AntiStompStatus.Text = "OFF" AntiStompStatus.TextColor3 = tFight.subText tween(AntiStompRow,0.2,{BackgroundTransparency = 0.3})
+        As.Text = "OFF" As.TextColor3 = Tf.subText Twn(Ar,0.2,{BackgroundTransparency = 0.3})
         if TH.antiStompPart and TH.antiStompPart.Parent then TH.antiStompPart:Destroy() end TH.antiStompPart = nil
     end
 end)
-local FightHint = Instance.new("TextLabel") FightHint.Size = UDim2.new(1,0,0,40) FightHint.BackgroundTransparency = 1
-FightHint.Text = "💡 Anti Stomp: tạo part 999x4x999 trên đầu khi máu < 30% để chặn đối thủ stomp." FightHint.TextColor3 = tFight.subText
-FightHint.Font = Enum.Font.Gotham FightHint.TextSize = 9 FightHint.TextWrapped = true FightHint.TextXAlignment = Enum.TextXAlignment.Left
-FightHint.TextYAlignment = Enum.TextYAlignment.Top FightHint.ZIndex = 5 FightHint.Parent = FightPage FightHint.LayoutOrder = 3
-TH.FightHint = FightHint
+local Fn = Instance.new("TextLabel") Fn.Size = UDim2.new(1,0,0,40) Fn.BackgroundTransparency = 1
+Fn.Text = "💡 Anti Stomp: tạo part 999x4x999 trên đầu khi máu < 30% để chặn đối thủ stomp." Fn.TextColor3 = Tf.subText
+Fn.Font = Enum.Font.Gotham Fn.TextSize = 9 Fn.TextWrapped = true Fn.TextXAlignment = Enum.TextXAlignment.Left
+Fn.TextYAlignment = Enum.TextYAlignment.Top Fn.ZIndex = 5 Fn.Parent = Fpg Fn.LayoutOrder = 3
+TH.FightHint = Fn
 
-local NailsRow = Instance.new("Frame") NailsRow.Size = UDim2.new(1,0,0,30) NailsRow.BackgroundColor3 = tFight.elementBackground
-NailsRow.BackgroundTransparency = 0.3 NailsRow.BorderSizePixel = 0 NailsRow.ZIndex = 5 NailsRow.Parent = FightPage NailsRow.LayoutOrder = 4
-addCorner(NailsRow,6) addStroke(NailsRow, tFight.elementStroke, 1, 0.4)
-local NailsLbl = Instance.new("TextLabel") NailsLbl.Size = UDim2.new(1,-60,1,0) NailsLbl.Position = UDim2.new(0,10,0,0)
-NailsLbl.BackgroundTransparency = 1 NailsLbl.Text = "💅🏻  Farm Nails" NailsLbl.TextColor3 = tFight.text
-NailsLbl.Font = Enum.Font.GothamBold NailsLbl.TextSize = 10 NailsLbl.TextXAlignment = Enum.TextXAlignment.Left NailsLbl.ZIndex = 6 NailsLbl.Parent = NailsRow
-local NailsStatus = Instance.new("TextLabel") NailsStatus.Size = UDim2.new(0,40,1,0) NailsStatus.Position = UDim2.new(1,-50,0,0)
-NailsStatus.BackgroundTransparency = 1 NailsStatus.Text = "OFF" NailsStatus.TextColor3 = tFight.subText
-NailsStatus.Font = Enum.Font.GothamBold NailsStatus.TextSize = 9 NailsStatus.TextXAlignment = Enum.TextXAlignment.Right NailsStatus.ZIndex = 6 NailsStatus.Parent = NailsRow
-local NailsBtn = Instance.new("TextButton") NailsBtn.Size = UDim2.new(1,0,1,0) NailsBtn.BackgroundTransparency = 1 NailsBtn.Text = "" NailsBtn.ZIndex = 7 NailsBtn.Parent = NailsRow
-TH.nailsRunning = false TH.NailsStatus = NailsStatus TH.NailsRow = NailsRow
-local function getNailsTool()
-    local char = Player.Character if not char then return nil end
-    for _, t in ipairs(char:GetChildren()) do if t:IsA("Tool") and string.find(string.lower(t.Name),"punch") then return t end end
-    local bp = Player:FindFirstChild("Backpack")
+local Nr = Instance.new("Frame") Nr.Size = UDim2.new(1,0,0,30) Nr.BackgroundColor3 = Tf.elementBackground
+Nr.BackgroundTransparency = 0.3 Nr.BorderSizePixel = 0 Nr.ZIndex = 5 Nr.Parent = Fpg Nr.LayoutOrder = 4
+Crn(Nr,6) Str(Nr, Tf.elementStroke, 1, 0.4)
+local Nl = Instance.new("TextLabel") Nl.Size = UDim2.new(1,-60,1,0) Nl.Position = UDim2.new(0,10,0,0)
+Nl.BackgroundTransparency = 1 Nl.Text = "💅🏻  Farm Nails" Nl.TextColor3 = Tf.text
+Nl.Font = Enum.Font.GothamBold Nl.TextSize = 10 Nl.TextXAlignment = Enum.TextXAlignment.Left Nl.ZIndex = 6 Nl.Parent = Nr
+local Ns = Instance.new("TextLabel") Ns.Size = UDim2.new(0,40,1,0) Ns.Position = UDim2.new(1,-50,0,0)
+Ns.BackgroundTransparency = 1 Ns.Text = "OFF" Ns.TextColor3 = Tf.subText
+Ns.Font = Enum.Font.GothamBold Ns.TextSize = 9 Ns.TextXAlignment = Enum.TextXAlignment.Right Ns.ZIndex = 6 Ns.Parent = Nr
+local Nb = Instance.new("TextButton") Nb.Size = UDim2.new(1,0,1,0) Nb.BackgroundTransparency = 1 Nb.Text = "" Nb.ZIndex = 7 Nb.Parent = Nr
+TH.nailsRunning = false TH.NailsStatus = Ns TH.NailsRow = Nr
+local function Gt()
+    local c = Plr.Character if not c then return nil end
+    for _, t in ipairs(c:GetChildren()) do if t:IsA("Tool") and string.find(string.lower(t.Name),"punch") then return t end end
+    local bp = Plr:FindFirstChild("Backpack")
     if bp then for _, t in ipairs(bp:GetChildren()) do if t:IsA("Tool") and string.find(string.lower(t.Name),"punch") then return t end end end
     return nil
 end
-local function equipNailsTool(tool)
-    local char = Player.Character if not char then return end
-    local hum = char:FindFirstChildOfClass("Humanoid")
-    if hum then hum:EquipTool(tool) else tool.Parent = char end
+local function Et(t)
+    local c = Plr.Character if not c then return end
+    local h = c:FindFirstChildOfClass("Humanoid")
+    if h then h:EquipTool(t) else t.Parent = c end
 end
-NailsBtn.MouseButton1Click:Connect(function()
+Nb.MouseButton1Click:Connect(function()
     TH.nailsRunning = not TH.nailsRunning
     if TH.nailsRunning then
-        NailsStatus.Text = "ON" NailsStatus.TextColor3 = tFight.accent tween(NailsRow,0.2,{BackgroundTransparency = 0.15})
+        Ns.Text = "ON" Ns.TextColor3 = Tf.accent Twn(Nr,0.2,{BackgroundTransparency = 0.15})
         task.spawn(function()
             while TH.nailsRunning do
-                local char = Player.Character if not char then task.wait(0.5) continue end
-                local tool = getNailsTool() if not tool then task.wait(0.5) continue end
-                if tool.Parent ~= char then equipNailsTool(tool) task.wait(0.1) end
-                pcall(function() if tool:IsDescendantOf(char) then tool:Activate() end end)
+                local c = Plr.Character if not c then task.wait(0.5) continue end
+                local t = Gt() if not t then task.wait(0.5) continue end
+                if t.Parent ~= c then Et(t) task.wait(0.1) end
+                pcall(function() if t:IsDescendantOf(c) then t:Activate() end end)
                 task.wait(0.1)
             end
         end)
     else
-        NailsStatus.Text = "OFF" NailsStatus.TextColor3 = tFight.subText tween(NailsRow,0.2,{BackgroundTransparency = 0.3})
+        Ns.Text = "OFF" Ns.TextColor3 = Tf.subText Twn(Nr,0.2,{BackgroundTransparency = 0.3})
     end
 end)
 
--- ============================================================
--- PHẦN QUAN TRỌNG: Drag + Minimize/Close + ShowMain/HideMain
--- Được đặt Ở ĐÂY (sau khi tất cả GUI đã tạo xong)
--- ============================================================
+local CMx = 38
+local TM = UDim2.new(0.5, -Siz.X.Offset/2, 0, CMx - Siz.Y.Offset/2)
+local TS = TM
+local TG = UDim2.new(0.5, -(Siz.X.Offset+30)/2, 0, CMx - (Siz.Y.Offset+30)/2)
+local SM = Pos
+local SS = Pos + UDim2.new(0,8,0,12)
+local SG = Pos - UDim2.new(0,15,0,15)
+TH.mainOpen = true
 
-local function makeDraggable(handle, frame, shadows)
-    local dragging = false local dragTouchId = nil local dragStart = nil local startPos = nil
-    local function updateDrag(pos)
-        if not dragStart or not startPos then return end
-        local delta = pos - dragStart
-        local newPos = UDim2.new(startPos.X.Scale, startPos.X.Offset+delta.X, startPos.Y.Scale, startPos.Y.Offset+delta.Y)
-        frame.Position = newPos
-        for _, s in ipairs(shadows or {}) do s.obj.Position = newPos + s.offset end
+local function Dr(h, f, s)
+    local dr = false local dt = nil local ds = nil local sp = nil
+    local function Ud(p)
+        if not ds or not sp then return end
+        local dl = p - ds
+        local np = UDim2.new(sp.X.Scale, sp.X.Offset+dl.X, sp.Y.Scale, sp.Y.Offset+dl.Y)
+        f.Position = np
+        for _, o in ipairs(s or {}) do o.obj.Position = np + o.offset end
     end
-    handle.InputBegan:Connect(function(input)
-        if dragging then return end
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = true dragTouchId = nil dragStart = input.Position startPos = frame.Position
-        elseif input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true dragTouchId = input dragStart = input.Position startPos = frame.Position
+    h.InputBegan:Connect(function(i)
+        if dr then return end
+        if i.UserInputType == Enum.UserInputType.MouseButton1 then
+            dr = true dt = nil ds = i.Position sp = f.Position
+        elseif i.UserInputType == Enum.UserInputType.Touch then
+            dr = true dt = i ds = i.Position sp = f.Position
         end
     end)
-    UserInputService.InputChanged:Connect(function(input)
-        if not dragging then return end
-        if dragTouchId == nil and input.UserInputType == Enum.UserInputType.MouseMovement then updateDrag(input.Position)
-        elseif dragTouchId ~= nil and input == dragTouchId then updateDrag(input.Position) end
+    UIS.InputChanged:Connect(function(i)
+        if not dr then return end
+        if dt == nil and i.UserInputType == Enum.UserInputType.MouseMovement then Ud(i.Position)
+        elseif dt ~= nil and i == dt then Ud(i.Position) end
     end)
-    UserInputService.InputEnded:Connect(function(input)
-        if not dragging then return end
-        if (dragTouchId == nil and input.UserInputType == Enum.UserInputType.MouseButton1) or (dragTouchId ~= nil and input == dragTouchId) then
-            dragging = false dragTouchId = nil dragStart = nil startPos = nil
+    UIS.InputEnded:Connect(function(i)
+        if not dr then return end
+        if (dt == nil and i.UserInputType == Enum.UserInputType.MouseButton1) or (dt ~= nil and i == dt) then
+            dr = false dt = nil ds = nil sp = nil
         end
     end)
 end
-makeDraggable(TitleBar, MainFrame, {{obj = Shadow, offset = UDim2.new(0,8,0,12)},{obj = Glow, offset = UDim2.new(0,-15,0,-15)}})
+Dr(Tb, Mn, {{obj = Shd, offset = UDim2.new(0,8,0,12)},{obj = Glw, offset = UDim2.new(0,-15,0,-15)}})
 
-local CIRCLE_CENTER_Y = 38
-local TARGET_MAIN = UDim2.new(0.5, -OpenSize.X.Offset/2, 0, CIRCLE_CENTER_Y - OpenSize.Y.Offset/2)
-local TARGET_SHADOW = TARGET_MAIN
-local TARGET_GLOW = UDim2.new(0.5, -(OpenSize.X.Offset+30)/2, 0, CIRCLE_CENTER_Y - (OpenSize.Y.Offset+30)/2)
-local savedMainPos = StartPos
-local savedShadowPos = StartPos + UDim2.new(0,8,0,12)
-local savedGlowPos = StartPos - UDim2.new(0,15,0,15)
-TH.mainOpen = true
-
-local function HideMain()
+local function Hd()
     if not TH.mainOpen then return end
     TH.mainOpen = false
-    savedMainPos = MainFrame.Position savedShadowPos = Shadow.Position savedGlowPos = Glow.Position
-    local t = 0.55 local style = Enum.EasingStyle.Back local dir = Enum.EasingDirection.In
-    tween(MainFrame,t,{Position = TARGET_MAIN}, style, dir)
-    tween(Shadow,t,{Position = TARGET_SHADOW}, style, dir)
-    tween(Glow,t,{Position = TARGET_GLOW}, style, dir)
-    tween(mainScale,t,{Scale = 0}, style, dir) tween(shadowScale,t,{Scale = 0}, style, dir) tween(glowScale,t,{Scale = 0}, style, dir)
+    SM = Mn.Position SS = Shd.Position SG = Glw.Position
+    local t = 0.55 local st = Enum.EasingStyle.Back local dr = Enum.EasingDirection.In
+    Twn(Mn,t,{Position = TM}, st, dr)
+    Twn(Shd,t,{Position = TS}, st, dr)
+    Twn(Glw,t,{Position = TG}, st, dr)
+    Twn(Sc1,t,{Scale = 0}, st, dr) Twn(Sc2,t,{Scale = 0}, st, dr) Twn(Sc3,t,{Scale = 0}, st, dr)
     task.delay(t+0.05, function()
         if TH.mainOpen then return end
-        MainFrame.Visible = false Shadow.Visible = false Glow.Visible = false
+        Mn.Visible = false Shd.Visible = false Glw.Visible = false
         if TH.CircleBtn then TH.CircleBtn.Visible = true end
         if TH.CircleGlow then TH.CircleGlow.Visible = true end
         if TH.CircleBtn then TH.CircleBtn.Size = UDim2.new(0,0,0,0) end
         if TH.CircleGlow then TH.CircleGlow.Size = UDim2.new(0,0,0,0) TH.CircleGlow.BackgroundTransparency = 0.75 end
-        if TH.CircleBtn then tween(TH.CircleBtn,0.45,{Size = UDim2.new(0,44,0,44)}, Enum.EasingStyle.Back) end
-        if TH.CircleGlow then tween(TH.CircleGlow,0.45,{Size = UDim2.new(0,64,0,64)}, Enum.EasingStyle.Back) end
+        if TH.CircleBtn then Twn(TH.CircleBtn,0.45,{Size = UDim2.new(0,44,0,44)}, Enum.EasingStyle.Back) end
+        if TH.CircleGlow then Twn(TH.CircleGlow,0.45,{Size = UDim2.new(0,64,0,64)}, Enum.EasingStyle.Back) end
     end)
 end
-TH.HideMain = HideMain
+TH.HideMain = Hd
 
-local function ShowMain()
+local function Sw()
     if TH.mainOpen then return end
     TH.mainOpen = true
     if TH.CircleBtn then
-        tween(TH.CircleBtn,0.35,{Size = UDim2.new(0,90,0,90), BackgroundTransparency = 1, TextTransparency = 1}, Enum.EasingStyle.Quart)
+        Twn(TH.CircleBtn,0.35,{Size = UDim2.new(0,90,0,90), BackgroundTransparency = 1, TextTransparency = 1}, Enum.EasingStyle.Quart)
     end
     if TH.CircleGlow then
-        tween(TH.CircleGlow,0.35,{Size = UDim2.new(0,120,0,120), BackgroundTransparency = 1}, Enum.EasingStyle.Quart)
+        Twn(TH.CircleGlow,0.35,{Size = UDim2.new(0,120,0,120), BackgroundTransparency = 1}, Enum.EasingStyle.Quart)
     end
     task.delay(0.35, function()
         if TH.CircleBtn then TH.CircleBtn.Visible = false TH.CircleBtn.Size = UDim2.new(0,44,0,44) TH.CircleBtn.BackgroundTransparency = 0 TH.CircleBtn.TextTransparency = 0 end
         if TH.CircleGlow then TH.CircleGlow.Visible = false TH.CircleGlow.Size = UDim2.new(0,64,0,64) TH.CircleGlow.BackgroundTransparency = 0.75 end
     end)
-    MainFrame.Position = TARGET_MAIN Shadow.Position = TARGET_SHADOW Glow.Position = TARGET_GLOW
-    mainScale.Scale = 0 shadowScale.Scale = 0 glowScale.Scale = 0
-    MainFrame.Visible = true Shadow.Visible = true Glow.Visible = true
-    local t = 0.55 local style = Enum.EasingStyle.Back
-    tween(MainFrame,t,{Position = savedMainPos}, style)
-    tween(Shadow,t,{Position = savedShadowPos}, style)
-    tween(Glow,t,{Position = savedGlowPos}, style)
-    tween(mainScale,t,{Scale = 1}, style) tween(shadowScale,t,{Scale = 1}, style) tween(glowScale,t,{Scale = 1}, style)
+    Mn.Position = TM Shd.Position = TS Glw.Position = TG
+    Sc1.Scale = 0 Sc2.Scale = 0 Sc3.Scale = 0
+    Mn.Visible = true Shd.Visible = true Glw.Visible = true
+    local t = 0.55 local st = Enum.EasingStyle.Back
+    Twn(Mn,t,{Position = SM}, st)
+    Twn(Shd,t,{Position = SS}, st)
+    Twn(Glw,t,{Position = SG}, st)
+    Twn(Sc1,t,{Scale = 1}, st) Twn(Sc2,t,{Scale = 1}, st) Twn(Sc3,t,{Scale = 1}, st)
 end
-TH.ShowMain = ShowMain
+TH.ShowMain = Sw
 
-TH.MinimizeBtn.MouseButton1Click:Connect(HideMain)
-TH.CloseBtn.MouseButton1Click:Connect(HideMain)
+TH.MinimizeBtn.MouseButton1Click:Connect(Hd)
+TH.CloseBtn.MouseButton1Click:Connect(Hd)
 
 TH.HotkeyToggle = Enum.KeyCode.RightShift
-TH.HotkeyKill = Enum.KeyCode.Delete
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed then return end
-    if input.KeyCode == TH.HotkeyToggle then
+UIS.InputBegan:Connect(function(i, gp)
+    if gp then return end
+    if i.KeyCode == TH.HotkeyToggle then
         if TH.mainOpen then TH.HideMain() else TH.ShowMain() end
     end
 end)
